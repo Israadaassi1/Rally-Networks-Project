@@ -1,0 +1,29 @@
+name: tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  unittest:
+    # Runs on Linux, same as the real deployment target (the project's
+    # VMs are Ubuntu) -- this also sidesteps a Windows-dev-machine-only
+    # loopback-socket flake documented in tests/README.md.
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run the test suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Syntax-check the dashboard's browser JS
+        run: node --check dashboard/app.js

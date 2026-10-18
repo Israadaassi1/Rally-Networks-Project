@@ -10,6 +10,7 @@ man-in-the-middle attack that reveals why plain HTTP is insecure.
 ![HTTP](https://img.shields.io/badge/Protocol-HTTP%2F1.1-orange)
 ![Networking](https://img.shields.io/badge/Topic-Computer%20Networks-teal)
 ![Status](https://img.shields.io/badge/Server-standard%20library%20only-success)
+[![tests](https://github.com/Israadaassi1/Rally-Networks-Project/actions/workflows/tests.yml/badge.svg)](https://github.com/Israadaassi1/Rally-Networks-Project/actions/workflows/tests.yml)
 
 </div>
 
@@ -69,10 +70,59 @@ access, and an Internal Network (`intnet`) for machine-to-machine traffic.
 
 ```
 Rally-Networks-Project/
-├── server.py        # the race-control HTTP server (standard library only)
-├── test_all.sh      # client test harness — runs every scenario, prints a table
-└── README.md        # this file
+├── server.py           # the GRADED race-control HTTP server (std-lib only, never touch for the demo UI)
+├── test_all.sh         # client test harness — runs every scenario, prints a table
+├── infra/              # VM/network setup: netplan, DHCP, adapter checklist
+├── mitm/               # the MITM attack kit: runbook, ethics banner, capture bridge
+├── dashboard/          # themed live UI — a presentation layer, not graded evidence
+├── docs/               # ping matrix, screenshot checklist, slides, demo script, jury Q&A, fallback plan
+├── tests/              # automated unit/integration tests (std-lib unittest, no pip install)
+└── README.md           # this file
 ```
+
+### Running the automated tests
+
+```bash
+python -m unittest discover -s tests
+```
+
+Real sockets, real HTTP requests, nothing mocked — see
+[`tests/README.md`](tests/README.md) for what's covered. This is a sanity
+check before every demo run, not a substitute for the real `curl`/
+Wireshark evidence the jury actually grades.
+
+---
+
+## 🏁 Grade tiers → the exact artifacts that prove them
+
+| Tier | Proven by |
+|---|---|
+| **Fail → Pass gate** | `infra/adapter-checklist.md` fully checked, `docs/ping-matrix.md` all green. Nothing else matters until this is true. |
+| 🟩 **Pass** | `server.py` running, `./test_all.sh` showing all 7 status codes landing correctly. Screenshots: `docs/screenshot-checklist.md` → PASS section. |
+| 🟦 **Good** | Same server, same test, run from a **physical** client laptop against a **physical** server laptop over a phone hotspot — not VMs. Evidence: `docs/ping-matrix.md` filled in with real hotspot IPs, `docs/screenshot-checklist.md` → GOOD section. |
+| 🟪 **Prestigious** | Good, plus the live MITM attack: `mitm/attack-runbook.md` executed end-to-end, Wireshark's Follow-HTTP-Stream showing the real plaintext login, `docs/screenshot-checklist.md` → PRESTIGIOUS section. The themed `dashboard/` MITM Theatre can dramatize this for the jury, but the curl/Wireshark capture is the actual evidence. |
+| **Presentation** | `docs/slide-outline.md` (6 slides), `docs/demo-runbook.md` (the 20-minute script), `docs/jury-questions.md` (prepared answers), `docs/fallback-plan.md` (recorded backup + snapshots). |
+
+## ✅ Setup order (don't skip ahead)
+
+For the detailed, checkbox-by-checkbox version of the sequence below —
+exact commands, exit checks per phase, a suggested schedule against the
+Friday gate — see [`ROADMAP.md`](ROADMAP.md).
+
+1. **Infrastructure first.** Build the three VMs, wire both adapters per
+   `infra/adapter-checklist.md`, set up DHCP (`infra/dhcp-setup.txt`), pin
+   the server's address (`infra/60-intnet.yaml`). Fill in
+   `docs/ping-matrix.md` until every cell is green. **This is the Friday
+   gate — nothing below is worth anything until this passes.**
+2. **The server.** Run `server.py`, verify with `./test_all.sh` from a
+   client VM.
+3. **Go physical.** Repeat step 2 on three real laptops over a phone
+   hotspot for the GOOD tier.
+4. **The attack.** Follow `mitm/attack-runbook.md` for PRESTIGIOUS.
+5. **The showcase (optional, never required).** Run `dashboard/` for the
+   live presentation layer — see `dashboard/README.md`.
+6. **The presentation.** Build the deck from `docs/slide-outline.md` and
+   rehearse with `docs/demo-runbook.md`.
 
 ---
 
@@ -184,6 +234,13 @@ curl -i $SRV/crash
 
 > **401 vs 403** — `401` means *"I don't know who you are"* (authentication);
 > `403` means *"I know who you are, and you still can't do this"* (authorization).
+
+> **A note on other verbs** — `DELETE`/`PUT` on a *real* route return `405`
+> (method not allowed); on an unknown path they return `404`, same as a `GET`
+> would. Verbs the server never implements (e.g. `OPTIONS`, `HEAD`) fall through
+> to Python's `BaseHTTPRequestHandler` default of **`501 Not Implemented`**. That
+> is expected stdlib behaviour and sits outside the seven status codes demonstrated
+> above.
 
 ---
 

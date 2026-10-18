@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rally Race-Control &mdash; Command Deck</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- shared topographic contour motif, referenced by every stage -->
+<svg class="contour-defs" aria-hidden="true" width="0" height="0"><defs>
+  <g id="contours" fill="none" stroke="currentColor" stroke-width="1.1">
+    <path d="M-50 180C180 60 360 300 560 190S940 40 1200 180 1600 150 1700 240"/>
+    <path d="M-50 300C200 190 380 430 600 320S980 170 1240 300 1600 280 1720 360"/>
+    <path d="M-50 440C230 330 420 560 660 450S1040 300 1300 430 1640 410 1760 490"/>
+    <path d="M-50 600C250 500 460 720 700 610S1100 470 1360 590 1680 570 1800 650"/>
+    <path d="M-50 760C270 670 500 880 760 770S1160 630 1420 750 1700 730 1820 810"/>
+    <path d="M-50 930C300 840 540 1040 820 930S1220 800 1480 910 1740 900 1860 970"/>
+  </g>
+  <g id="crescent" fill="none" stroke="currentColor">
+    <path d="M30 8a16 16 0 1 0 0 32 13 13 0 1 1 0-32z" stroke-width="1.4"/>
+    <path d="M33 24l2.2 4.4 4.8.7-3.5 3.4.8 4.8-4.3-2.3-4.3 2.3.8-4.8-3.5-3.4 4.8-.7z" stroke-width="1.2" stroke-linejoin="round" transform="translate(-1 -6)"/>
+  </g>
+</defs></svg>
+
+<div class="intro" id="intro" aria-hidden="true">
+  <video id="introVideo" src="assets/intro.mp4" poster="assets/intro-poster.jpg" muted playsinline preload="auto"></video>
+  <button class="intro-skip" id="introSkip" type="button" aria-label="Skip intro">Skip <kbd>Esc</kbd></button>
+</div>
+
+<div class="deck" id="deck">
+
+  <nav class="rail" aria-label="Stages">
+    <button class="rail-home" data-go="1" aria-label="Stage 1, cover">
+      <svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><use href="#crescent"/></svg>
+    </button>
+    <ol class="rail-list" id="railList">
+      <li><button class="rail-btn is-active" data-go="1" aria-current="page"><b>01</b><span>Façade</span></button></li>
+      <li><button class="rail-btn" data-go="2"><b>02</b><span>Course</span></button></li>
+      <li><button class="rail-btn" data-go="3"><b>03</b><span>Control</span></button></li>
+      <li><button class="rail-btn" data-go="4"><b>04</b><span>Ambush</span></button></li>
+      <li><button class="rail-btn" data-go="5"><b>05</b><span>Climb</span></button></li>
+      <li><button class="rail-btn" data-go="6"><b>06</b><span>Rider</span></button></li>
+      <li><button class="rail-btn" data-go="7"><b>07</b><span>Podium</span></button></li>
+    </ol>
+    <svg class="chevron" id="chevron" viewBox="0 0 40 120" aria-hidden="true"><path d="M4 4l32 56L4 116" fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="miter"/></svg>
+  </nav>
+
+  <div class="viewport" id="viewport">
+
+    <!-- ===================== STAGE 01 — FAÇADE ===================== -->
+    <main class="stage is-active" id="stage-1" data-n="1" aria-labelledby="title">
+      <canvas class="dunes" id="dunes" aria-hidden="true"></canvas>
+      <svg class="contours" aria-hidden="true"><use href="#contours"/></svg>
+      <div class="grain" aria-hidden="true"></div>
+
+      <div class="numeral" aria-hidden="true">01</div>
+      <svg class="watermark" viewBox="0 0 48 48" aria-hidden="true"><use href="#crescent"/></svg>
+
+      <div class="bike-wrap" id="bike" aria-hidden="true">
+        <svg class="bike" viewBox="0 0 640 340" role="img" aria-label="Rally motorcycle silhouette">
+          <g class="wheel wheel-b" transform="translate(130 240)"><circle r="78" fill="none" stroke="#0B0A0C" stroke-width="16"/><circle r="62" fill="none" stroke="var(--dune)" stroke-width="2" stroke-dasharray="3 9"/><circle r="8" fill="var(--rally-red)"/></g>
+          <g class="wheel wheel-f" transform="translate(520 240)"><circle r="78" fill="none" stroke="#0B0A0C" stroke-width="16"/><circle r="62" fill="none" stroke="var(--dune)" stroke-width="2" stroke-dasharray="3 9"/><circle r="8" fill="var(--rally-red)"/></g>
+          <path d="M130 240L230 150h120l60-60 70 14-24 30-48 16 82 90" fill="none" stroke="#0B0A0C" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M205 150c30-48 100-64 170-44l-28 42H230z" fill="var(--rally-red)"/>
+          <path d="M250 150l-60 18 24 40 70-20z" fill="var(--bordeaux)"/>
+          <path d="M300 96c18-34 52-44 76-24l-14 34z" fill="#0B0A0C"/>
+          <circle cx="352" cy="62" r="24" fill="var(--bone)"/><path d="M342 56h34v14h-34z" fill="#0B0A0C"/>
+          <path d="M420 104l64-22 4 14-60 28z" fill="#0B0A0C"/>
+          <text x="270" y="140" font-size="26" fill="var(--gold)" font-weight="700" letter-spacing="3" font-family="var(--display)">07</text>
+        </svg>
+      </div>
+
+      <header class="topbar">
+        <span class="eyebrow">COMPUTER NETWORKS &middot; CS411</span>
+        <span class="eyebrow dim">SENIOR SE &middot; GROUP 1</span>
+      </header>
+
+      <section class="hero">
+        <h1 id="title" class="title">
+          <span class="line"><span class="word">Rally</span></span>
+          <span class="line"><span class="word red">Race-Control</span></span>
+        </h1>
+        <p class="tagline">An HTTP server, a private network, and the attack that breaks it.</p>
+        <div class="badge"><i></i><span>Target tier</span><strong>Prestigious</strong></div>
+      </section>
+
+      <section class="grid" aria-label="Team roster">
+        <h2 class="grid-h">Start grid</h2>
+        <ol class="roster">
+          <li style="--i:0"><span class="pos">P1</span><strong>Israa Daassi</strong><em>Infrastructure &amp; Networking</em><small>VMs, adapters, DHCP, ping matrix &mdash; owns the Friday gate</small></li>
+          <li style="--i:1"><span class="pos">P2</span><strong>Maether Guennichi</strong><em>HTTP Server &amp; Code Review</em><small>server.py, the 7 scenarios, the code review</small></li>
+          <li style="--i:2"><span class="pos">P3</span><strong>Hiba Allah Msallem</strong><em>Attack Operator</em><small>ARP spoof, IP forwarding, the ethics banner</small></li>
+          <li style="--i:3"><span class="pos">P4</span><strong>Ahmed Said</strong><em>Capture, Evidence &amp; Presentation</em><small>Wireshark, screenshots, the deck</small></li>
+        </ol>
+      </section>
+
+      <p class="signature" aria-hidden="true">Group 1</p>
+      <p class="note">Presentation layer &mdash; not graded evidence.</p>
+    </main>
+
+    <!-- ===================== STAGE 02 — THE COURSE ===================== -->
+    <main class="stage stage-dark" id="stage-2" data-n="2" aria-labelledby="t2" hidden>
+      <svg class="contours gold" aria-hidden="true"><use href="#contours"/></svg>
+      <div class="grain" aria-hidden="true"></div>
+      <div class="numeral" aria-hidden="true">02</div>
+
+      <header class="s-head">
+        <span class="eyebrow gold-eye">THE COURSE</span>
+        <h2 id="t2" class="s-title">The Lab Network</h2>
+        <p class="s-sub">Three machines, one private course. Every rider holds two adapters &mdash; a NAT lane to the world, and the internal <code>intnet</code> where the race is run.</p>
+      </header>
+
+      <!-- the course: three checkpoint nodes on a dune map -->
+      <figure class="course" aria-label="Lab network topology: HQ, Client1, Client2 on intnet 192.168.100.0/24">
+        <svg class="course-map" viewBox="0 0 1000 410" role="img" aria-label="Network checkpoint map">
+          <defs>
+            <linearGradient id="link" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="var(--gold)" stop-opacity=".15"/>
+              <stop offset=".5" stop-color="var(--gold)" stop-opacity=".9"/>
+              <stop offset="1" stop-color="var(--gold)" stop-opacity=".15"/>
+            </linearGradient>
+          </defs>
+
+          <!-- NAT lane up to the internet -->
+          <path class="track nat" d="M500 250V96"/>
+          <g class="node node-net" transform="translate(500 70)">
+            <text class="node-sub" y="-40" text-anchor="middle">INTERNET &middot; isolated</text>
+            <circle r="26" class="node-dot net"/>
+            <text class="node-k sm" y="5" text-anchor="middle">NAT</text>
+          </g>
+
+          <!-- internal network baseline -->
+          <path class="track" d="M170 250H830"/>
+          <text class="track-label" x="500" y="392" text-anchor="middle">intnet &middot; 192.168.100.0/24</text>
+
+          <!-- packet pulses riding the links -->
+          <circle class="pulse p1" r="5"><animateMotion dur="2.6s" repeatCount="indefinite" calcMode="linear" path="M330 250H500V96"/></circle>
+          <circle class="pulse p2" r="5"><animateMotion dur="3.1s" repeatCount="indefinite" path="M670 250H500"/></circle>
+          <circle class="pulse p3" r="5"><animateMotion dur="2.2s" repeatCount="indefinite" path="M330 250H670"/></circle>
+
+          <!-- Client1 -->
+          <g class="node" transform="translate(170 250)">
+            <circle r="38" class="node-dot"/>
+            <text class="node-k" y="6" text-anchor="middle">C1</text>
+            <text class="node-ip" y="70" text-anchor="middle">192.168.100.1xx &middot; DHCP</text>
+            <text class="node-role" y="90" text-anchor="middle">rider &middot; curl</text>
+          </g>
+
+          <!-- HQ (fixed) -->
+          <g class="node node-hq" transform="translate(500 250)">
+            <circle r="46" class="node-ring"/>
+            <circle r="44" class="node-dot hq"/>
+            <text class="node-k" y="6" text-anchor="middle">HQ</text>
+            <text class="node-ip" y="78" text-anchor="middle">192.168.100.10 &middot; fixed</text>
+            <text class="node-role" y="98" text-anchor="middle">race-control &middot; :8080</text>
+          </g>
+
+          <!-- Client2 -->
+          <g class="node" transform="translate(830 250)">
+            <circle r="38" class="node-dot"/>
+            <text class="node-k" y="6" text-anchor="middle">C2</text>
+            <text class="node-ip" y="70" text-anchor="middle">192.168.100.1xx &middot; DHCP</text>
+            <text class="node-role" y="90" text-anchor="middle">rider &middot; curl</text>
+          </g>
+        </svg>
+
+        <ul class="callouts">
+          <li style="--i:0"><b>2 adapters / VM</b><span>NAT for the internet, intnet for the race.</span></li>
+          <li style="--i:1"><b>0.0.0.0:8080</b><span>HQ binds every interface &mdash; any rider on intnet reaches it.</span></li>
+          <li style="--i:2"><b>Standard library only</b><span>Every line is code-reviewable. No hidden framework behavior.</span></li>
+        </ul>
+      </figure>
+
+      <!-- light spec sheet -->
+      <aside class="spec">
+        <h3 class="spec-h">Spec sheet</h3>
+        <dl class="spec-list">
+          <div><dt>Server</dt><dd>Python 3 &middot; <code>ThreadingHTTPServer</code></dd></div>
+          <div><dt>Hosts</dt><dd>VirtualBox &middot; Ubuntu</dd></div>
+          <div><dt>Client</dt><dd>curl &middot; Bash</dd></div>
+          <div><dt>Attack</dt><dd>bettercap &middot; Wireshark</dd></div>
+        </dl>
+      </aside>
+    </main>
+
+    <!-- ===================== STAGES 03–07 — shells ===================== -->
+    <main class="stage stage-dark" id="stage-3" data-n="3" aria-labelledby="t3" hidden>
+      <svg class="contours gold" aria-hidden="true"><use href="#contours"/></svg>
+      <div class="numeral" aria-hidden="true">03</div>
+      <header class="s-head">
+        <span class="eyebrow gold-eye">RACE CONTROL</span>
+        <h2 id="t3" class="s-title">The Seven Codes</h2>
+        <p class="s-sub">Every row is a real <code>test_all.sh</code> scenario. A replay, not a live call.</p>
+      </header>
+
+      <section class="tower" aria-label="The seven status-code scenarios">
+        <div class="tower-top">
+          <span class="tt-k">Code</span><span class="tt-r">Request</span><span class="tt-v">Verdict</span>
+          <button class="runall" id="runAll" type="button">Run all <span aria-hidden="true">&#9654;</span></button>
+        </div>
+        <ol class="rows" id="towerRows">
+          <li style="--i:0" data-s="ok"><span class="code">200</span><span class="req"><b>GET</b> /riders/7</span><span class="verdict">Rider found</span><span class="t">OK</span></li>
+          <li style="--i:1" data-s="gold"><span class="code">400</span><span class="req"><b>POST</b> /riders/7/telemetry</span><span class="verdict">Broken telemetry body</span><span class="t">Bad Request</span></li>
+          <li style="--i:2" data-s="rose"><span class="code">401</span><span class="req"><b>GET</b> /admin</span><span class="verdict">No token &mdash; who are you?</span><span class="t">Unauthorized</span></li>
+          <li style="--i:3" data-s="rose"><span class="code">403</span><span class="req"><b>GET</b> /admin <i>(rider token)</i></span><span class="verdict">Known rider, not an official</span><span class="t">Forbidden</span></li>
+          <li style="--i:4" data-s="muted"><span class="code">404</span><span class="req"><b>GET</b> /riders/999</span><span class="verdict">No such rider</span><span class="t">Not Found</span></li>
+          <li style="--i:5" data-s="steel"><span class="code">405</span><span class="req"><b>DELETE</b> /health</span><span class="verdict">Wrong method on a real route</span><span class="t">Not Allowed</span></li>
+          <li style="--i:6" data-s="red"><span class="code">500</span><span class="req"><b>GET</b> /crash</span><span class="verdict">Deliberate server error</span><span class="t">Server Error</span></li>
+        </ol>
+      </section>
+
+      <aside class="vs" aria-label="401 versus 403">
+        <h3 class="vs-h">401 vs 403</h3>
+        <p class="vs-row"><b class="rose">401</b> &ldquo;I don&rsquo;t know who you are.&rdquo;</p>
+        <p class="vs-row"><b class="rose">403</b> &ldquo;I know exactly who you are, and no.&rdquo;</p>
+        <p class="vs-foot">Authentication vs authorization.</p>
+      </aside>
+    </main>
+    <main class="stage stage-dark shell" id="stage-4" data-n="4" aria-labelledby="t4" hidden>
+      <svg class="contours red" aria-hidden="true"><use href="#contours"/></svg>
+      <div class="numeral danger" aria-hidden="true">04</div>
+      <header class="s-head"><span class="eyebrow red-eye">THE AMBUSH</span><h2 id="t4" class="s-title">The Man in the Middle</h2><p class="s-sub">The attacker rider cuts the line. The route bends. The plaintext spills.</p></header>
+      <p class="soon">Next build &middot; Before / During / Fix on the 3-node course</p>
+    </main>
+    <main class="stage stage-dark shell" id="stage-5" data-n="5" aria-labelledby="t5" hidden>
+      <svg class="contours gold" aria-hidden="true"><use href="#contours"/></svg>
+      <div class="numeral" aria-hidden="true">05</div>
+      <header class="s-head"><span class="eyebrow gold-eye">THE CLIMB</span><h2 id="t5" class="s-title">How It Was Built</h2><p class="s-sub">FAIL &rarr; PASS &rarr; GOOD &rarr; PRESTIGIOUS, climbed one dune at a time.</p></header>
+      <p class="soon">Next build &middot; the workflow diagram + grade staircase</p>
+    </main>
+    <main class="stage stage-ink rider" id="stage-6" data-n="6" aria-labelledby="t6" hidden>
+      <svg class="contours gold flow" aria-hidden="true"><use href="#contours"/></svg>
+      <div class="numeral" aria-hidden="true">06</div>
+
+      <span class="r-eyebrow eyebrow gold-eye">THE CHAMPION</span>
+
+      <!-- split name flanking the central hero object -->
+      <h2 id="t6" class="flank flank-l">RACE</h2>
+      <h2 class="flank flank-r" aria-hidden="true">CONTROL</h2>
+
+      <!-- the collectible card: head-protector turning in space -->
+      <figure class="card" aria-label="Rider card: the head-protector, number 07">
+        <span class="card-edge top" aria-hidden="true">RACE-CONTROL &middot; GROUP 1 &middot; PRESTIGIOUS</span>
+        <div class="card-stripes" aria-hidden="true"></div>
+        <div class="helmet-stage">
+          <svg class="helmet" viewBox="0 0 440 400" role="img" aria-label="Rally head-protector, number 07">
+            <defs>
+              <clipPath id="shellClip"><path d="M250 44C150 44 70 120 70 232c0 44 16 78 44 100l24 20 150 0c56-18 92-72 92-150C380 120 330 44 250 44Z"/></clipPath>
+            </defs>
+            <!-- shell -->
+            <path class="hl-shell" d="M250 44C150 44 70 120 70 232c0 44 16 78 44 100l24 20 150 0c56-18 92-72 92-150C380 120 330 44 250 44Z"/>
+            <!-- our contour pattern on the shell -->
+            <g clip-path="url(#shellClip)" class="hl-pattern">
+              <path d="M40 120C120 80 180 160 260 120S400 70 470 130"/>
+              <path d="M30 180C110 140 190 220 270 180S410 140 480 200"/>
+              <path d="M40 240C120 200 180 280 260 240S400 210 470 270"/>
+              <path d="M60 300C140 260 200 330 280 300S410 280 480 330"/>
+            </g>
+            <!-- visor -->
+            <path class="hl-visor" d="M150 150C210 128 300 130 352 162l-6 70c-54 26-150 26-196-2Z"/>
+            <path class="hl-visor-top" d="M150 150C210 128 300 130 352 162" />
+            <!-- chin bar + vent -->
+            <path class="hl-chin" d="M138 352c40 20 120 22 176 4l-10 26c-44 16-120 14-156-6Z"/>
+            <rect class="hl-vent" x="150" y="300" width="70" height="10" rx="5"/>
+            <!-- number + mark -->
+            <text class="hl-num" x="110" y="248" >07</text>
+            <g class="hl-mark" transform="translate(300 300) scale(1.1)"><use href="#crescent"/></g>
+          </svg>
+          <span class="card-no" aria-hidden="true">07</span>
+        </div>
+        <span class="card-edge bottom" aria-hidden="true">RACE-CONTROL &middot; GROUP 1 &middot; PRESTIGIOUS</span>
+
+        <!-- card stats = the project's real numbers -->
+        <dl class="card-stats">
+          <div><dt>Codes</dt><dd>7</dd></div>
+          <div><dt>Machines</dt><dd>3</dd></div>
+          <div><dt>Tiers</dt><dd>4</dd></div>
+          <div><dt>Deps</dt><dd>std-lib</dd></div>
+        </dl>
+      </figure>
+
+      <!-- ON-TRACK / OFF-TRACK split -->
+      <section class="split" aria-label="On-track versus off-track">
+        <div class="split-col">
+          <h3 class="split-h"><span class="script">on</span>TRACK</h3>
+          <p>The graded race. The server, the seven codes, the live MITM, with real <code>curl</code> and Wireshark evidence.</p>
+          <span class="split-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h12M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="split-col off">
+          <h3 class="split-h"><span class="script">off</span>TRACK</h3>
+          <p>This command deck. Narration and showcase, never the evidence itself.</p>
+          <span class="split-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h12M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+      </section>
+    </main>
+    <main class="stage stage-ink close" id="stage-7" data-n="7" aria-labelledby="t7" hidden>
+      <svg class="contours gold flow" aria-hidden="true"><use href="#contours"/></svg>
+      <div class="numeral" aria-hidden="true">07</div>
+
+      <span class="c-eyebrow eyebrow gold-eye">MESSAGE FROM GROUP 1</span>
+
+      <div class="close-hero">
+        <p class="wedid" aria-hidden="true">We did it.</p>
+        <h2 id="t7" class="fix-big">Require TLS.<br><span class="muted">Pin the cert.</span></h2>
+        <p class="fix-sub">The attacker keeps the packets, and loses the credentials. TLS encrypts the body and authenticates the server, so the spoof trips a certificate warning.</p>
+      </div>
+
+      <div class="marquee" aria-hidden="true"><div class="marquee-in">
+        <span>REQUIRE&nbsp;TLS&nbsp;&middot;&nbsp;PIN&nbsp;THE&nbsp;CERT&nbsp;&middot;&nbsp;RALLY&nbsp;RACE-CONTROL&nbsp;&middot;&nbsp;</span>
+        <span>REQUIRE&nbsp;TLS&nbsp;&middot;&nbsp;PIN&nbsp;THE&nbsp;CERT&nbsp;&middot;&nbsp;RALLY&nbsp;RACE-CONTROL&nbsp;&middot;&nbsp;</span>
+      </div></div>
+
+      <section class="recap" aria-label="Project recap">
+        <div class="recap-item"><b>7</b><span>status codes, live</span></div>
+        <div class="recap-item"><b>3</b><span>machines on intnet</span></div>
+        <div class="recap-item"><b>1</b><span>MITM, then the fix</span></div>
+        <div class="recap-item"><b>TLS</b><span>the cure, named</span></div>
+      </section>
+
+      <div class="laurel" aria-label="Group 1, CS411, Prestigious">
+        <svg viewBox="0 0 48 48" class="laurel-mark" aria-hidden="true"><use href="#crescent"/></svg>
+        <span>GROUP 1 &middot; CS411 &middot; PRESTIGIOUS</span>
+      </div>
+      <p class="signature close-sig" aria-hidden="true">Group 1</p>
+    </main>
+
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

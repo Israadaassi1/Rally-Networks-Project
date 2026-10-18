@@ -1,0 +1,36 @@
+Run this on the HOST laptop (not inside any VM) — it's VirtualBox handing out
+leases on the "intnet" Internal Network, separate from the server's fixed IP.
+
+Windows host (PowerShell), VirtualBox installed at the default path:
+
+    & "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" dhcpserver add `
+      --network=intnet `
+      --server-ip=192.168.100.1 `
+      --netmask=255.255.255.0 `
+      --lower-ip=192.168.100.101 `
+      --upper-ip=192.168.100.200 `
+      --enable
+
+Linux/macOS host:
+
+    VBoxManage dhcpserver add \
+      --network=intnet \
+      --server-ip=192.168.100.1 \
+      --netmask=255.255.255.0 \
+      --lower-ip=192.168.100.101 \
+      --upper-ip=192.168.100.200 \
+      --enable
+
+Notes:
+  - "intnet" must be spelled EXACTLY the same on every VM's Adapter 2. A typo
+    (Intnet, int-net, intNet) silently creates a second, disconnected network —
+    this is the #1 cause of "the VMs can't see each other." See
+    adapter-checklist.md.
+  - This DHCP server only serves .101-.200. The server machine does NOT use
+    DHCP on this adapter — it has a static address (192.168.100.10) set via
+    60-intnet.yaml, outside the DHCP pool, so there's never a lease conflict.
+  - --server-ip is VirtualBox's own address on intnet (192.168.100.1), not a
+    machine you log into.
+  - Verify it was created:  VBoxManage list dhcpservers
+  - Remove it if you need to redo this:
+      VBoxManage dhcpserver remove --network=intnet

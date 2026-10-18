@@ -1,7 +1,7 @@
 #!/bin/bash
-# Run from a CLIENT machine. Pass the server IP as the first argument.
-# Usage:  ./test_all.sh 192.168.100.10
-SRV="http://${1:-192.168.100.10}:8080"
+# Run from a CLIENT machine. Pass the server IP (and optional port) as args.
+# Usage:  ./test_all.sh 192.168.100.10 [port]
+SRV="http://${1:-192.168.100.10}:${2:-8080}"
 echo "Testing race-control at $SRV"
 echo
 
