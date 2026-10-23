@@ -35,25 +35,58 @@ from pathlib import Path
 USER_RE = re.compile(r'"username"\s*:\s*"([^"]*)"')
 PASS_RE = re.compile(r'"password"\s*:\s*"([^"]*)"')
 IP_RE = re.compile(r'\b(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\b')
+# Payment-body fields (the DEMO /pay route). A card number + CVV crossing the
+# wire in plaintext is the same lesson as a plaintext password, so the bridge
+# recognises it too and lights the same dashboard panel.
+CARD_RE = re.compile(r'"card_number"\s*:\s*"([^"]*)"')
+CVV_RE = re.compile(r'"cvv"\s*:\s*"([^"]*)"')
+HOLDER_RE = re.compile(r'"cardholder"\s*:\s*"([^"]*)"')
 
 DEBOUNCE_SECONDS = 5  # ignore a repeat of the same credential pair this soon
 
 
+def _mask(secret: str) -> str:
+    """Mask a secret for console/log output: '•••(8 chars)'. Confirms a value
+    was captured without printing it. The real value still reaches the
+    dashboard panel in the event dict -- this only affects console logging."""
+    return f"•••({len(secret)} chars)" if secret else "•••(empty)"
+
+
 def extract_event(line: str):
-    """Return a capture event dict if `line` contains a real credential
-    pair, else None. Pure/no side effects -- easy to unit-test by hand."""
-    user_match = USER_RE.search(line)
-    pass_match = PASS_RE.search(line)
-    if not user_match or not pass_match:
-        return None
+    """Return a capture event dict if `line` contains a real intercepted
+    credential pair OR a plaintext payment body, else None. Pure/no side
+    effects -- easy to unit-test by hand.
+
+    Two shapes are recognised, both real log matches (never fabricated):
+      - login:   {"username": "...", "password": "..."}
+      - payment: {"card_number": "...", "cvv": "..."}  (the DEMO /pay route)
+    A `kind` field tells the dashboard which panel/label to use. For a payment
+    hit, `username`/`password` are filled with the cardholder + card number so
+    the existing "CREDENTIALS INTERCEPTED" panel renders it with no UI change.
+    """
     ip_match = IP_RE.search(line)
-    return {
+    base = {
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "username": user_match.group(1),
-        "password": pass_match.group(1),
         "src_ip": ip_match.group(1) if ip_match else None,
         "raw": line.strip()[:300],
     }
+
+    user_match = USER_RE.search(line)
+    pass_match = PASS_RE.search(line)
+    if user_match and pass_match:
+        return {**base, "kind": "login",
+                "username": user_match.group(1), "password": pass_match.group(1)}
+
+    card_match = CARD_RE.search(line)
+    cvv_match = CVV_RE.search(line)
+    if card_match and cvv_match:
+        holder = HOLDER_RE.search(line)
+        return {**base, "kind": "payment",
+                "username": holder.group(1) if holder else "(cardholder)",
+                "password": card_match.group(1),   # the card number, on the wire
+                "cvv": cvv_match.group(1)}
+
+    return None
 
 
 def tail(path: Path, from_start: bool, stop_event: "threading.Event | None" = None,
@@ -154,8 +187,12 @@ def watch(source: Path, out_path: Path, dashboard_url=None, from_start=False,
             continue  # same credential pair logged twice in quick succession
         last_pair, last_fire = pair, now
 
+        # The captured password is the whole point of the demo, but it belongs
+        # in the dashboard's "CREDENTIALS INTERCEPTED" panel (via the event dict
+        # below), NOT in console scrollback that ends up in screenshots/logs.
+        # Mask it here; the real value still rides in the event to the panel.
         print(f"[capture_bridge] CAPTURED: username={event['username']!r} "
-              f"password={event['password']!r} src_ip={event['src_ip']}")
+              f"password={_mask(event['password'])} src_ip={event['src_ip']}")
         append_event(out_path, event)
         if dashboard_url:
             post_event(dashboard_url, event)

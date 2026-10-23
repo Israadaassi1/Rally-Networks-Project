@@ -1,0 +1,193 @@
+/* Rally Tunisia public site (GUI 2) -- styled to the SAME design system as the
+   race-control dashboard (dashboard/style.css): black/near-black surfaces, red
+   signal accent, bone text, Bahnschrift/Consolas. It reads as another page of
+   the same Rally Networks app, not a separate brand. No sand/cream/beige
+   surfaces: --sand exists in the system only as faint atmosphere, never a
+   background or accent here. */
+
+:root {
+  /* --- dashboard palette (verbatim from dashboard/style.css) --- */
+  --black:      #0A0A0B;   /* void / primary background */
+  --red:        #E10600;   /* signal red -- brand/race */
+  --bone:       #F4F1EA;   /* primary text */
+  --green:      #19C37D;   /* healthy / racing */
+  --gold:       #C9A227;   /* caution / retired accent */
+
+  --field:      #0E0E10;   /* raised near-black field */
+  --field-2:    #141418;   /* card */
+  --line:       #26241f;   /* hairline */
+  --line-red:   rgba(225, 6, 0, 0.35);
+  --ink-dim:    #8d8a82;   /* muted bone */
+  --ink-faint:  #56534c;
+
+  --display: "Bahnschrift", "Oswald", "Arial Narrow", "Helvetica Neue", system-ui, sans-serif;
+  --mono: "Cascadia Mono", "Consolas", "JetBrains Mono", "SFMono-Regular", ui-monospace, monospace;
+  --label: 11px;
+  --ink-label: #a7a399;   /* muted label, AA on near-black (vs --ink-dim decorative) */
+
+  --wrap: 1120px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--mono); color: var(--bone); background: var(--black);
+  line-height: 1.5; -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.05; letter-spacing: 0.01em; }
+a { color: inherit; }
+
+/* header */
+.site-head { position: sticky; top: 0; z-index: 10; background: var(--field); border-bottom: 1px solid var(--line-red); }
+.head-inner { display: flex; align-items: center; gap: 24px; height: 64px; }
+.brand { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: 0.08em; text-decoration: none; }
+.brand span { color: var(--red); }
+.nav { display: flex; gap: 20px; margin-left: 8px; }
+.nav a { text-decoration: none; font-size: 14px; color: var(--ink-dim); padding: 8px 4px; border-bottom: 2px solid transparent; }
+.nav a:hover, .nav a:focus-visible { color: var(--bone); border-bottom-color: var(--red); outline: none; }
+.conn { margin-left: auto; font-family: var(--mono); font-size: 12px; padding: 7px 14px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink-dim); white-space: nowrap; }
+.conn[data-s="ok"] { color: var(--green); border-color: rgba(25,195,125,.5); background: rgba(25,195,125,.08); }
+.conn[data-s="offline"], .conn[data-s="failed"] { color: var(--red); border-color: var(--line-red); background: rgba(225,6,0,.08); }
+
+/* hero -- one focal headline, a thin red course-line motif, derived facts */
+.hero { position: relative; overflow: hidden; background: linear-gradient(180deg, var(--field) 0%, var(--black) 100%); border-bottom: 1px solid var(--line); padding: 88px 0 60px; }
+/* subtle motorsport graphic: a single red "course line" sweeping the hero,
+   decorative and aria-hidden -- no imagery dependency. */
+.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 0%, rgba(225,6,0,.5) 50%, transparent 100%) left 38% / 100% 2px no-repeat,
+    radial-gradient(120% 90% at 85% -10%, rgba(225,6,0,.10), transparent 60%);
+  opacity: .9; }
+.hero-inner { position: relative; }
+.hero h1 { font-size: clamp(42px, 8vw, 80px); font-weight: 700; letter-spacing: 0.02em; margin: 0 0 14px; }
+.hero h1 .yr { color: var(--ink-label); }
+/* location/dateline under the title -- a factual breadcrumb, not a decorative
+   eyebrow pill above the headline. */
+/* leading red em-dash marks it as a dateline without a card-style side border */
+.dateline { font-family: var(--mono); font-size: 13px; letter-spacing: 0.04em; color: var(--ink-label); margin-bottom: 20px; }
+.dateline::before { content: "— "; color: var(--red); font-weight: 700; }
+.lede { font-size: 18px; color: var(--ink-label); max-width: 52ch; font-family: var(--mono); }
+.lede b { color: var(--bone); }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin-top: 44px; background: var(--line); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.fact { background: var(--field-2); padding: 18px 20px; }
+.facts .fv { display: block; font-family: var(--display); font-size: clamp(22px, 3vw, 30px); font-weight: 700; line-height: 1.05; }
+.facts .fk { display: block; font-size: var(--label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-label); margin-top: 6px; }
+
+/* blocks */
+.block { padding: 60px 0; }
+.block.alt { background: var(--field); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.block-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-bottom: 22px; }
+.block h2 { font-size: 30px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; }
+.sub { color: var(--ink-label); font-size: 15px; }
+.stamp { font-family: var(--mono); font-size: 12px; color: var(--ink-dim); }
+
+/* standings -- motorsport timing board. Table owns the full content width. */
+.table-card { background: var(--field-2); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.table-scroll { overflow-x: auto; }           /* controlled h-scroll on narrow screens only */
+table { width: 100%; border-collapse: collapse; min-width: 560px; }
+th, td { text-align: left; padding: 13px 18px; font-size: 15px; white-space: nowrap; }
+thead th { position: sticky; top: 0; background: var(--field); font-size: var(--label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-label); border-bottom: 1px solid var(--line-red); }
+tbody tr { border-top: 1px solid var(--line); transition: background .12s; }
+tbody tr:first-child { border-top: none; }
+tbody tr:hover td { background: rgba(255,255,255,.025); }
+
+/* rank chip -- restrained; the leader gets the red emphasis, not every row */
+.c-rank { width: 60px; font-family: var(--display); font-weight: 700; font-size: 17px; color: var(--ink-label); font-variant-numeric: tabular-nums; }
+tbody tr.lead { background: linear-gradient(90deg, rgba(225,6,0,.12), transparent 70%); box-shadow: inset 3px 0 0 var(--red); }
+tbody tr.lead .c-rank { color: var(--red); }
+tbody tr.lead .d-name { color: var(--bone); }
+
+/* driver cell: name scans first, number is secondary + aligned */
+.c-driver { width: 100%; white-space: normal; }
+.d-name { font-weight: 700; letter-spacing: 0.01em; }
+.d-num { color: var(--ink-dim); font-size: 13px; margin-left: 10px; font-variant-numeric: tabular-nums; }
+
+.c-num, .c-gap { text-align: right; font-variant-numeric: tabular-nums; }
+.c-num { font-weight: 700; }
+.c-gap { color: var(--ink-label); }
+.c-status { width: 1%; }
+td.state, .state { color: var(--ink-label); font-style: italic; text-align: center; padding: 30px 18px; white-space: normal; }
+
+/* status badge (text + color, never color alone) */
+.badge { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; padding: 5px 12px; border-radius: 3px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--ink-label); text-transform: uppercase; }
+.badge[data-s="racing"] { color: var(--green); border-color: rgba(25,195,125,.5); background: rgba(25,195,125,.08); }
+.badge[data-s="retired"] { color: var(--gold); border-color: rgba(201,162,39,.5); background: rgba(201,162,39,.08); }
+
+/* rider cards -- complement the table: a face per rider, not a second ranking */
+.rider-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.rider-card { display: flex; flex-direction: column; background: var(--field-2); border: 1px solid var(--line); border-radius: 4px; padding: 20px; transition: border-color .14s; }
+.rider-card:hover { border-color: var(--line-red); }
+.rider-card .rnum { font-family: var(--mono); font-size: 13px; color: var(--red); font-weight: 700; }
+.rider-card h3 { font-size: 19px; font-weight: 700; margin: 4px 0 10px; }
+.rider-card .rmeta { font-size: 14px; color: var(--ink-label); margin-bottom: 14px; font-variant-numeric: tabular-nums; }
+.rider-card .rstatus { align-self: flex-start; margin-top: auto; }
+
+/* ---- tickets / demo checkout ---- */
+.demo-banner { background: rgba(201,162,39,.08); border: 1px solid rgba(201,162,39,.5); color: var(--bone); border-radius: 4px; padding: 14px 16px; font-size: 14px; margin-bottom: 24px; max-width: 70ch; }
+.demo-banner b { color: var(--gold); letter-spacing: 0.04em; }
+
+.pay-grid { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }
+
+/* order summary */
+.pay-summary { background: var(--field-2); border: 1px solid var(--line); border-radius: 4px; padding: 20px; }
+.pay-summary h3, .pay-form h3 { font-size: 16px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-label); margin-bottom: 16px; }
+.ticket-opts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.ticket-opt { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; transition: border-color .14s, background .14s; }
+.ticket-opt:hover { border-color: var(--line-red); }
+.ticket-opt:has(input:checked) { border-color: var(--red); background: rgba(225,6,0,.08); }
+.ticket-opt:has(input:focus-visible) { outline: 2px solid var(--red); outline-offset: 2px; }
+.ticket-opt input { accent-color: var(--red); width: 16px; height: 16px; }
+.ticket-opt .to-name { flex: 1; font-size: 15px; }
+.ticket-opt .to-price { font-family: var(--display); font-weight: 700; font-variant-numeric: tabular-nums; }
+.summary-lines { border-top: 1px solid var(--line); padding-top: 14px; }
+.summary-lines > div { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink-label); padding: 4px 0; }
+.summary-lines dt { color: var(--ink-label); }
+.summary-lines dd { font-variant-numeric: tabular-nums; color: var(--bone); }
+.summary-total { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 12px !important; font-size: 16px !important; }
+.summary-total dt, .summary-total dd { color: var(--bone) !important; font-family: var(--display); font-weight: 700; }
+
+/* payment form */
+.pay-form { background: var(--field-2); border: 1px solid var(--line); border-radius: 4px; padding: 24px; }
+.field { margin-bottom: 16px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field label { display: block; font-size: var(--label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-label); margin-bottom: 6px; }
+.field input { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 4px; color: var(--bone); font-family: var(--mono); font-size: 15px; padding: 11px 13px; transition: border-color .14s; }
+.field input::placeholder { color: var(--ink-faint); }
+.field input:focus-visible { outline: none; border-color: var(--red); box-shadow: 0 0 0 2px rgba(225,6,0,.25); }
+.field input[aria-invalid="true"] { border-color: var(--red); }
+.field-hint { font-size: 12px; color: var(--ink-dim); margin-top: 6px; }
+.field-hint code { color: var(--bone); background: var(--field); padding: 1px 6px; border-radius: 3px; border: 1px solid var(--line); }
+.field-err { font-size: 12px; color: var(--red); margin-top: 6px; min-height: 0; }
+.field-err:empty { margin-top: 0; }
+
+/* pay button + states */
+.pay-btn { width: 100%; margin-top: 8px; background: var(--red); color: #fff; border: none; border-radius: 4px; font-family: var(--display); font-weight: 700; font-size: 17px; letter-spacing: 0.04em; text-transform: uppercase; padding: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: filter .14s; }
+.pay-btn:hover:not(:disabled) { filter: brightness(1.1); }
+.pay-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pay-btn:disabled { opacity: .7; cursor: default; }
+.pb-spin { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; display: none; animation: spin .7s linear infinite; }
+.pay-form[data-state="loading"] .pb-spin { display: inline-block; }
+.pay-form[data-state="loading"] .pb-label { opacity: .7; }
+.pay-form[data-state="success"] .pay-btn { background: var(--green); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.pay-status { margin-top: 14px; font-size: 14px; padding: 12px 14px; border-radius: 4px; }
+.pay-status:empty { display: none; }
+.pay-status[data-s="success"] { color: var(--green); background: rgba(25,195,125,.08); border: 1px solid rgba(25,195,125,.5); }
+.pay-status[data-s="failed"] { color: var(--red); background: rgba(225,6,0,.08); border: 1px solid var(--line-red); }
+.pay-status[data-s="loading"] { color: var(--ink-label); background: var(--field); border: 1px solid var(--line); }
+
+/* footer */
+.site-foot { background: var(--field); color: var(--ink-label); padding: 32px 0; margin-top: 8px; border-top: 1px solid var(--line); }
+.site-foot .fine { font-size: 12px; color: var(--ink-dim); margin-top: 6px; max-width: 60ch; }
+
+@media (max-width: 760px) {
+  .facts { grid-template-columns: repeat(2, 1fr); }
+  .pay-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .nav { display: none; }
+  .hero { padding: 64px 0 48px; }
+  th, td { padding: 12px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

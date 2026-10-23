@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Rally Race-Control — tokens.
+   Brand kept from the deck: bordeaux field, signal red on the action,
+   gold as the second voice, true dune sand, on deep ink.
+   Everything downstream references these roles only.
+   ------------------------------------------------------------------ */
+:root {
+  --ink: #0b0a0c;           /* ground */
+  --surface: #151012;       /* one tone step up from the ground */
+  --bordeaux: #6e1423;
+  --bordeaux-deep: #3a0a12;
+  --red: #e10600;           /* the accent: the primary action, the danger */
+  --red-hot: #ff2a1f;       /* red lifted for small text on dark (AA) */
+  --red-action: #c80500;    /* button fill: bone label at 5.3:1 (#e10600 gives only 4.3:1) */
+  --red-action-hover: #a90400;
+  --gold: #e6b450;
+  --dune: #c19a6b;
+  --bone: #f4efe7;          /* running text, full ink */
+  --bone-2: #d8cfc2;        /* secondary notes only */
+
+  /* status palette, legible on dark; red/gold stay the brand voices */
+  --ok: #2fd08a;
+  --rose: #e8657a;
+  --steel: #9db2c4;
+  --muted: #b3a99c;
+
+  /* five type steps, no more */
+  --step-display: clamp(76px, 13.2vw, 248px);
+  --step-title: clamp(40px, 5vw, 92px);
+  --step-statement: clamp(21px, 2.1vw, 33px);
+  --step-mid: clamp(22px, 2.4vw, 34px);   /* sub-headings, the why-chain, on/off labels */
+  --step-figure: clamp(34px, 4.4vw, 64px);/* big figures: code numbers, recap, ladder tiers */
+  --step-body: 18px;
+  --step-small: 14px;
+
+  --margin: clamp(16px, 2.2vw, 32px);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-surface: var(--surface);
+  --color-bordeaux: var(--bordeaux);
+  --color-bordeaux-deep: var(--bordeaux-deep);
+  --color-red: var(--red);
+  --color-red-hot: var(--red-hot);
+  --color-red-action: var(--red-action);
+  --color-red-action-hover: var(--red-action-hover);
+  --color-gold: var(--gold);
+  --color-dune: var(--dune);
+  --color-ok: var(--ok);
+  --color-rose: var(--rose);
+  --color-steel: var(--steel);
+  --color-muted: var(--muted);
+  --color-bone: var(--bone);
+  --color-bone-2: var(--bone-2);
+  --font-display: var(--font-display);
+  --font-text: var(--font-text);
+  --font-mono: var(--font-mono);
+}
+
+/* real code: one place monospace is correct, and exempt from the type rules */
+code, pre { font-family: var(--font-mono), ui-monospace, monospace; }
+
+html {
+  background: var(--ink);
+  color: var(--bone);
+  scroll-behavior: smooth;
+}
+body {
+  font-family: var(--font-text), system-ui, sans-serif;
+  font-size: var(--step-body);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  overflow-x: hidden;
+}
+
+/* The browser parts we didn't draw still carry the design. */
+::selection { background: var(--red); color: var(--bone); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+* { scrollbar-color: var(--bordeaux) var(--ink); }
+
+.display {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.84;
+  letter-spacing: -0.035em;
+}
+
+/* The 3D stage: grab to turn the bike; vertical swipes still scroll on touch. */
+.grab { cursor: grab; touch-action: pan-y; }
+.grab:active { cursor: grabbing; }
+
+/* Photographic grain: a texture on the surface, not a gradient. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>");
+}
+
+/* ------------------------------------------------------------------
+   Motion. transform and opacity (and one clip-path wipe) only.
+   ------------------------------------------------------------------ */
+
+/* Load entrance: CSS animations, so they stay smooth while three.js is still
+   loading, and still finish (visible) if JavaScript never runs. */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes unmask { from { transform: translateY(104%); } to { transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* fill-mode backwards, not both: hold the start state through the delay, then
+   hand transform back to the element, so its own :hover and :active still work. */
+.rise { animation: rise 700ms var(--ease-out) backwards; animation-delay: var(--d, 0ms); }
+/* a line mask: the word rises out of its own box */
+.mask { display: block; overflow: hidden; padding-block: 0.05em; }
+.mask > span { display: block; animation: unmask 1000ms var(--ease-out) backwards; animation-delay: var(--d, 0ms); }
+
+/* Scroll reveal, fired once (marketing surface): a clip-path wipe.
+   An entrance, so ease-out: it moves at once instead of idling for 200ms. */
+.reveal > .reveal-in { display: block; clip-path: inset(0 0 100% 0); transition: clip-path 600ms var(--ease-out); }
+.reveal[data-visible="true"] > .reveal-in { clip-path: inset(0 0 0 0); }
+
+/* Group entrance: 50ms apart, never blocking interaction. */
+.stagger > * { opacity: 0; transform: translateY(8px); transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out); }
+.stagger[data-visible="true"] > * { opacity: 1; transform: none; }
+.stagger[data-visible="true"] > *:nth-child(2) { transition-delay: 50ms; }
+.stagger[data-visible="true"] > *:nth-child(3) { transition-delay: 100ms; }
+.stagger[data-visible="true"] > *:nth-child(4) { transition-delay: 150ms; }
+.stagger[data-visible="true"] > *:nth-child(5) { transition-delay: 200ms; }
+
+/* Press: instant feedback that the interface heard you. */
+.press { transition: transform 160ms var(--ease-out), background-color 150ms ease, color 150ms ease; }
+.press:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .press:hover { transform: translateY(-2px); }
+  .press:hover:active { transform: scale(0.97); }
+}
+
+/* Reduced motion: fewer and gentler, not none. Fades stay; travel goes. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rise, .mask > span { animation-name: fade; animation-duration: 300ms; }
+  .reveal > .reveal-in { clip-path: none; opacity: 0; transition: opacity 300ms ease; }
+  .reveal[data-visible="true"] > .reveal-in { opacity: 1; }
+  .stagger > * { transform: none; }
+  .press:hover, .press:active, .press:hover:active { transform: none; }
+}

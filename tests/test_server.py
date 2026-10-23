@@ -193,5 +193,165 @@ class TestEdgeCasesAndTheRestOfTheSurface(RaceControlTestCase):
         self.assertEqual(status, 405)
 
 
+class TestRootServiceInfo(RaceControlTestCase):
+    """GET / returns a JSON service directory (the 'blank page' fix)."""
+
+    def test_root_is_200_json_service_info(self):
+        status, body = request_json(self.addr, "GET", "/")
+        self.assertEqual(status, 200)
+        self.assertEqual(body["service"], "rally-race-control")
+        self.assertIn("endpoints", body)
+        self.assertIn("QUERY /riders", body["endpoints"])
+        self.assertEqual(body["rider_count"], 3)   # default field, un-seeded
+
+    def test_root_wrong_verb_is_405(self):
+        status, _ = request(self.addr, "DELETE", "/")
+        self.assertEqual(status, 405)
+
+
+class TestSeedDemo(RaceControlTestCase):
+    """POST /admin/seed-demo: admin-gated, idempotent, non-destructive."""
+
+    ADMIN = {"Authorization": "Bearer token-official"}
+
+    def test_seed_requires_admin_token(self):
+        status, _ = request(self.addr, "POST", "/admin/seed-demo")
+        self.assertEqual(status, 401)
+
+    def test_seed_rider_token_is_403(self):
+        status, _ = request(self.addr, "POST", "/admin/seed-demo",
+                            headers={"Authorization": "Bearer token-rider7"})
+        self.assertEqual(status, 403)
+
+    def test_seed_adds_demo_riders_once(self):
+        status, body = request_json(self.addr, "POST", "/admin/seed-demo", headers=self.ADMIN)
+        self.assertEqual(status, 200)
+        self.assertEqual(len(body["seeded"]), 6)        # all demo ids added
+        self.assertEqual(body["already_present"], [])
+        self.assertEqual(body["rider_count"], 9)        # 3 real + 6 demo
+
+        # the demo riders are now visible on the leaderboard
+        _, lb = request_json(self.addr, "GET", "/leaderboard")
+        self.assertEqual(len(lb["leaderboard"]), 9)
+
+    def test_seed_is_idempotent(self):
+        request(self.addr, "POST", "/admin/seed-demo", headers=self.ADMIN)
+        status, body = request_json(self.addr, "POST", "/admin/seed-demo", headers=self.ADMIN)
+        self.assertEqual(status, 200)
+        self.assertEqual(body["seeded"], [])            # nothing new on the 2nd run
+        self.assertEqual(len(body["already_present"]), 6)
+        self.assertEqual(body["rider_count"], 9)        # not 15 -- no duplicates
+
+    def test_seed_does_not_overwrite_existing_or_user_data(self):
+        # a real rider id (7) and a "user-created" rider sharing a demo id must
+        # both survive a seed untouched.
+        self.rc.RIDERS[101] = {"id": 101, "name": "User Rider", "km": 1, "status": "racing"}
+        request(self.addr, "POST", "/admin/seed-demo", headers=self.ADMIN)
+        self.assertEqual(self.rc.RIDERS[7]["name"], "A. Ben Salah")       # real rider intact
+        self.assertEqual(self.rc.RIDERS[101]["name"], "User Rider")       # user rider not overwritten
+
+    def test_seed_demo_function_is_idempotent_in_isolation(self):
+        # unit-level: seed_demo() on a fresh dict, twice.
+        store = dict(self.rc.RIDERS)
+        added1, skipped1 = self.rc.seed_demo(store)
+        added2, skipped2 = self.rc.seed_demo(store)
+        self.assertEqual(len(added1), 6)
+        self.assertEqual(added2, [])
+        self.assertEqual(len(skipped2), 6)
+
+
+class TestQueryRiders(RaceControlTestCase):
+    """QUERY /riders -- RFC 9110 safe, read-only filtering via a JSON body."""
+
+    JSON = {"Content-Type": "application/json"}
+
+    def _query(self, obj, headers=None):
+        return request_json(self.addr, "QUERY", "/riders",
+                            headers=headers if headers is not None else self.JSON,
+                            body=json.dumps(obj))
+
+    def test_query_by_team_returns_matches(self):
+        status, body = self._query({"team": "Chevron"})
+        self.assertEqual(status, 200)
+        self.assertTrue(all(r["team"] == "Chevron" for r in body["results"]))
+        self.assertEqual(body["count"], len(body["results"]))
+        self.assertGreaterEqual(body["count"], 2)       # riders 7 and 12
+
+    def test_query_team_is_case_insensitive(self):
+        status, body = self._query({"team": "chevron"})
+        self.assertEqual(status, 200)
+        self.assertGreaterEqual(body["count"], 2)
+
+    def test_query_min_km_filters(self):
+        status, body = self._query({"min_km": 200})
+        self.assertEqual(status, 200)
+        self.assertTrue(all(r["km"] >= 200 for r in body["results"]))
+
+    def test_query_status_and_sort_name(self):
+        status, body = self._query({"status": "racing", "sort": "name"})
+        self.assertEqual(status, 200)
+        names = [r["name"] for r in body["results"]]
+        self.assertEqual(names, sorted(names))
+
+    def test_query_default_sort_is_km_desc(self):
+        status, body = self._query({})
+        self.assertEqual(status, 200)
+        kms = [r["km"] for r in body["results"]]
+        self.assertEqual(kms, sorted(kms, reverse=True))
+
+    def test_query_limit_caps_results(self):
+        status, body = self._query({"limit": 1})
+        self.assertEqual(status, 200)
+        self.assertEqual(len(body["results"]), 1)
+
+    def test_query_no_match_returns_empty_list_not_404(self):
+        status, body = self._query({"team": "NoSuchTeam"})
+        self.assertEqual(status, 200)
+        self.assertEqual(body["results"], [])
+        self.assertEqual(body["count"], 0)
+
+    def test_query_missing_content_type_is_415(self):
+        status, _ = request(self.addr, "QUERY", "/riders", body=json.dumps({"team": "Chevron"}))
+        self.assertEqual(status, 415)
+
+    def test_query_malformed_json_is_400(self):
+        status, _ = request(self.addr, "QUERY", "/riders", headers=self.JSON, body="{not json")
+        self.assertEqual(status, 400)
+
+    def test_query_unknown_field_is_400(self):
+        status, _ = self._query({"teamm": "Chevron"})
+        self.assertEqual(status, 400)
+
+    def test_query_invalid_status_value_is_400(self):
+        status, _ = self._query({"status": "exploded"})
+        self.assertEqual(status, 400)
+
+    def test_query_non_numeric_min_km_is_400(self):
+        status, _ = self._query({"min_km": "far"})
+        self.assertEqual(status, 400)
+
+    def test_query_bad_sort_is_400(self):
+        status, _ = self._query({"sort": "team"})
+        self.assertEqual(status, 400)
+
+    def test_query_array_body_is_400(self):
+        status, _ = request(self.addr, "QUERY", "/riders", headers=self.JSON, body=json.dumps([1, 2]))
+        self.assertEqual(status, 400)
+
+    def test_query_does_not_mutate_store(self):
+        before = {rid: dict(r) for rid, r in self.rc.RIDERS.items()}
+        self._query({"team": "Chevron", "min_km": 100, "limit": 2})
+        after = {rid: dict(r) for rid, r in self.rc.RIDERS.items()}
+        self.assertEqual(before, after)                 # QUERY is read-only
+
+    def test_query_wrong_path_is_404(self):
+        status, _ = request(self.addr, "QUERY", "/nonexistent", headers=self.JSON, body="{}")
+        self.assertEqual(status, 404)
+
+    def test_query_on_get_route_is_405(self):
+        status, _ = request(self.addr, "QUERY", "/health", headers=self.JSON, body="{}")
+        self.assertEqual(status, 405)
+
+
 if __name__ == "__main__":
     unittest.main()

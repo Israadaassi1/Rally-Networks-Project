@@ -36,10 +36,22 @@ Open `http://<dashboard-host>:9090/`. Projector laptop, the server machine,
 or any machine on `intnet` all work — the dashboard only needs to reach the
 race-control server over HTTP.
 
-In the top-right **HQ SERVER** box, type the race-control server's real
-address (`192.168.100.10:8080` by default). This is what makes every number
-on screen live data from the actual networking demo, not a mock. You can
-override it per-request too (`?server=ip:port`).
+The top-right **HQ SERVER** box shows the race-control server's address. It
+defaults to the **local** backend, `127.0.0.1:8080` — so a single-machine demo
+connects automatically with nothing to type. The box is seeded from the proxy's
+`/api/config`, so it always matches what the proxy will actually talk to. This
+is what makes every number on screen live data from the actual networking demo,
+not a mock.
+
+For a **multi-machine** lab, set the backend address before launching the
+dashboard (it must also be allowlisted — see below):
+
+```bash
+RALLY_RACE_CONTROL=192.168.100.10:8080 python3 dashboard/server.py
+```
+
+You can also override per-request (`?server=ip:port`) or via a deep link
+(`?hq=ip:port`).
 
 ## The five pages
 
@@ -107,6 +119,39 @@ bridge staged on the attacker VM.
 | 15–17 | **04 MITM — During** | On the victim VM, send the real `POST /login` (or press **LOGIN** on page 02). When the bridge posts the real capture, the **CREDENTIALS INTERCEPTED** panel lights up — show the real username/password and timestamp. |
 | 17–19 | **04 MITM — Fix** | Flip to the FIX state. "Wrap it in TLS and the same login is ciphertext — the attacker keeps the packets, loses the credentials." |
 | 19–20 | **05 Briefing** | Land on the recap slide for Q&A. Also your fallback if anything hiccups. |
+
+## Interactive forms (Console, page 02)
+
+Below the scenario buttons, the Console has four forms that send **real**
+requests built from what you type, through `POST /api/call` (an allowlisted-op
+proxy — the op is one of `rider`/`telemetry`/`login`/`crash`, never a free
+path). Each result shows in the **Response Inspector**: real method, endpoint,
+status code, duration, and pretty-printed body.
+
+| Form | Real call | Notes |
+|---|---|---|
+| **Rider lookup** | `GET /riders/<id>` | id validated before the request; shows real 200/404/400 |
+| **Login** | `POST /login` | uses the credentials *you* type; password is never stored, logged, or echoed to the inspector |
+| **Telemetry** | `POST /riders/<id>/telemetry` | labelled **MUTATES STATE**; a real 200 refreshes the live leaderboard |
+| **Crash** | `GET /crash` | labelled **DISRUPTIVE**; requires a confirmation checkbox, re-armed each time, never fires on load |
+
+A request that times out (10 s) or fails is shown honestly in the inspector,
+not hidden. Duplicate clicks while a request is in flight are ignored.
+
+## Backend allowlist (not an open proxy)
+
+The dashboard only forwards to an **allowlisted** `host:port`. Loopback
+(`127.0.0.1:8080`, `localhost:8080`), the lab server (`192.168.100.10:8080`),
+and whatever `RALLY_RACE_CONTROL` is set to are always allowed; add others at
+launch:
+
+```bash
+RALLY_ALLOWED_SERVERS="10.42.0.5:8080,192.168.0.23:8080" python3 dashboard/server.py
+```
+
+A syntactically valid but un-allowlisted address (e.g. a typo, or a crafted
+`?server=`) is refused with a clear error and reads as NO SIGNAL — it can't be
+used to make the dashboard reach an unintended machine.
 
 ## Accessibility / fallback
 

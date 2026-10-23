@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rally Tunisia — Official Site</title>
+  <!-- Inline SVG favicon (red brand mark on near-black). A data URI, so the
+       page makes zero extra network requests and needs no binary asset. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230A0A0B'/%3E%3Cpath d='M9 24V8h8a5 5 0 0 1 2 9.6L22 24h-4l-2.5-6H13v6z M13 14h3.5a2 2 0 0 0 0-4H13z' fill='%23E10600'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!--
+    CLIENT-FACING PUBLIC SITE (GUI 2). This is the realistic rally website a
+    rider or fan would visit. It is PUBLIC-SAFE by construction: it only ever
+    reads /api/leaderboard through the dashboard proxy (the only public-mode
+    route it uses; /api/health is also allowed but unused here). No login, no
+    admin, no telemetry submission, no MITM/capture data. All riders/results
+    are synthetic demonstration data from the lab backend.
+  -->
+  <header class="site-head">
+    <div class="wrap head-inner">
+      <a class="brand" href="#top">RALLY<span>TUNISIA</span></a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#event">Event</a>
+        <a href="#standings">Standings</a>
+        <a href="#riders">Riders</a>
+        <a href="#tickets">Tickets</a>
+      </nav>
+      <span class="conn" id="conn" role="status">connecting…</span>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" id="event">
+      <div class="wrap hero-inner">
+        <h1>The Sahara Rally<br><span class="yr">2026</span></h1>
+        <p class="dateline">Tunisia · Desert Championship · Twelve stages</p>
+        <p class="lede"><b>Twelve stages across the Tunisian dunes.</b> Follow
+          every rider, every kilometre, live from the course.</p>
+        <div class="facts">
+          <div class="fact"><span class="fv" id="fact-riders">—</span><span class="fk">Riders listed</span></div>
+          <div class="fact"><span class="fv" id="fact-field">—</span><span class="fk">Still racing</span></div>
+          <div class="fact"><span class="fv" id="fact-leader">—</span><span class="fk">Current leader</span></div>
+          <div class="fact"><span class="fv" id="fact-km">—</span><span class="fk">Leader distance</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="standings">
+      <div class="wrap">
+        <div class="block-head">
+          <h2>Live standings</h2>
+          <p class="sub">Furthest first. Updates as stage telemetry lands.
+            <span class="stamp" id="stamp"></span></p>
+        </div>
+        <div class="table-card">
+          <div class="table-scroll">
+            <table aria-label="Live standings">
+              <thead>
+                <tr>
+                  <th class="c-rank" scope="col">Pos</th>
+                  <th class="c-driver" scope="col">Rider</th>
+                  <th class="c-num" scope="col">Distance</th>
+                  <th class="c-gap" scope="col">Behind</th>
+                  <th class="c-status" scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="standings-body">
+                <tr><td colspan="5" class="state">Loading standings…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block alt" id="riders">
+      <div class="wrap">
+        <h2>Riders</h2>
+        <p class="sub">The full field, with each rider's distance covered and current status.</p>
+        <div class="rider-grid" id="rider-grid">
+          <p class="state">Loading riders…</p>
+        </div>
+      </div>
+    </section>
+    <section class="block" id="tickets">
+      <div class="wrap">
+        <div class="block-head">
+          <h2>Spectator tickets</h2>
+          <p class="sub">Reserve a stage-side pass for the 2026 Sahara Rally.</p>
+        </div>
+
+        <p class="demo-banner" role="note">
+          <b>DEMONSTRATION CHECKOUT.</b> This form is part of a university
+          networks-security lab. No real payment is taken and no bank is
+          contacted. Use the fake test card only — never a real card number.
+        </p>
+
+        <div class="pay-grid">
+          <!-- order / summary -->
+          <aside class="pay-summary" aria-label="Order summary">
+            <h3>Your order</h3>
+            <div class="ticket-opts" role="radiogroup" aria-label="Ticket type">
+              <label class="ticket-opt">
+                <input type="radio" name="ticket" value="40" checked>
+                <span class="to-name">Day pass</span>
+                <span class="to-price">40 TND</span>
+              </label>
+              <label class="ticket-opt">
+                <input type="radio" name="ticket" value="90">
+                <span class="to-name">Weekend pass</span>
+                <span class="to-price">90 TND</span>
+              </label>
+              <label class="ticket-opt">
+                <input type="radio" name="ticket" value="150">
+                <span class="to-name">Full-event pass</span>
+                <span class="to-price">150 TND</span>
+              </label>
+            </div>
+            <dl class="summary-lines">
+              <div><dt>Subtotal</dt><dd id="sum-subtotal">40 TND</dd></div>
+              <div><dt>Service fee</dt><dd>0 TND</dd></div>
+              <div class="summary-total"><dt>Total</dt><dd id="sum-total">40 TND</dd></div>
+            </dl>
+          </aside>
+
+          <!-- payment form -->
+          <form class="pay-form" id="pay-form" novalidate>
+            <h3>Payment details</h3>
+
+            <div class="field">
+              <label for="pf-name">Cardholder name</label>
+              <input id="pf-name" name="cardholder" type="text" autocomplete="off"
+                     inputmode="text" placeholder="Name on card">
+              <p class="field-err" id="err-name" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="pf-card">Card number</label>
+              <input id="pf-card" name="card_number" type="text" autocomplete="off"
+                     inputmode="numeric" placeholder="4242 4242 4242 4242" maxlength="23">
+              <p class="field-hint">Test card: <code>4242 4242 4242 4242</code></p>
+              <p class="field-err" id="err-card" aria-live="polite"></p>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="pf-exp">Expiry (MM/YY)</label>
+                <input id="pf-exp" name="expiry" type="text" autocomplete="off"
+                       inputmode="numeric" placeholder="12/28" maxlength="5">
+                <p class="field-err" id="err-exp" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="pf-cvv">CVV</label>
+                <input id="pf-cvv" name="cvv" type="text" autocomplete="off"
+                       inputmode="numeric" placeholder="123" maxlength="4">
+                <p class="field-err" id="err-cvv" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <button type="submit" class="pay-btn" id="pay-btn">
+              <span class="pb-label">Pay <span id="pay-amount">40 TND</span></span>
+              <span class="pb-spin" aria-hidden="true"></span>
+            </button>
+
+            <p class="pay-status" id="pay-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p>Rally Tunisia 2026 — official results portal.</p>
+      <p class="fine">Demonstration site. All riders and results are synthetic
+        lab data. No personal data is collected.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

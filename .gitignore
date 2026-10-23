@@ -2,3 +2,14 @@ __pycache__/
 *.pyc
 mitm/events.jsonl
 docs/evidence/
+
+# Vendored AI/editor tooling -- not part of the Rally submission, kept local only.
+.agents/
+.claude/
+.codex/
+.impeccable/
+.taste-skill/
+.github/skills/
+.github/agents/
+.github/hooks/
+.vscode/

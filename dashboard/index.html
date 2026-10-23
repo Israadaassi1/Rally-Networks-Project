@@ -4,58 +4,64 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rally Race-Control</title>
-<meta name="description" content="Live race-control dashboard for the Rally Networks project — real HTTP traffic, real MITM capture, dramatized for the jury.">
+<meta name="description" content="Rally Networks technical keynote — a real HTTP race-control server, a private network, and the MITM attack that breaks plaintext login. Every number is read live.">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="stage">
+<body data-slide="0">
 
-<!-- ============================ APP SHELL ============================ -->
-<div class="app">
+<!-- ============================ DECK ============================
+     The whole app is one slide-based keynote. Arrow keys drive it.
+     Each slide is mounted into #deck-stage by app.js — some slides are
+     live application components (hero canvas, console, topology, MITM
+     theatre), others are content slides built from the real project. -->
+<div class="deck">
 
-  <!-- Persistent red chevron rail — the continuous red element that stays
-       on screen across every page transition (the "morph" anchor). -->
-  <nav class="rail" aria-label="Primary">
-    <div class="rail-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 40" class="rail-chevron"><path d="M2 2 L22 20 L2 38" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
-    <ul class="rail-nav">
-      <li><button class="rail-btn" data-nav="stage"    data-key="1"><span class="rail-num">01</span><span class="rail-label">Stage</span></button></li>
-      <li><button class="rail-btn" data-nav="console"  data-key="2"><span class="rail-num">02</span><span class="rail-label">Console</span></button></li>
-      <li><button class="rail-btn" data-nav="topology" data-key="3"><span class="rail-num">03</span><span class="rail-label">Topology</span></button></li>
-      <li><button class="rail-btn" data-nav="mitm"     data-key="4"><span class="rail-num">04</span><span class="rail-label">MITM</span></button></li>
-      <li><button class="rail-btn" data-nav="briefing" data-key="5"><span class="rail-num">05</span><span class="rail-label">Briefing</span></button></li>
-    </ul>
-    <div class="rail-foot">
-      <span id="rail-status" class="rail-status rail-status--unknown" title="Live /health">● LINK</span>
-    </div>
-  </nav>
+  <!-- Thin red progress bar across the very top -->
+  <div class="deck-progress" aria-hidden="true"><span id="deck-bar"></span></div>
 
-  <!-- Top instrument strip: server address, live clock, grade tier badge -->
-  <header class="hud">
-    <div class="hud-brand">
-      <span class="hud-title">RALLY RACE&#8209;CONTROL</span>
-      <span class="hud-sub">DAKAR SPIRIT · TUNISIAN SAHARA</span>
+  <!-- The single routed slide canvas -->
+  <main class="deck-stage" id="deck-stage" tabindex="-1" aria-live="polite"></main>
+
+  <!-- Persistent, unobtrusive keynote chrome -->
+  <footer class="deck-chrome">
+    <div class="chrome-left">
+      <svg viewBox="0 0 24 40" class="chrome-chevron" aria-hidden="true"><path d="M2 2 L22 20 L2 38" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="chrome-section" id="deck-section">—</span>
     </div>
-    <div class="hud-config">
-      <label for="server-addr">HQ&nbsp;SERVER</label>
-      <input id="server-addr" type="text" value="192.168.100.10:8080" autocomplete="off" spellcheck="false" aria-label="Race-control server address">
+
+    <div class="chrome-center">
+      <button class="nav-btn" id="nav-prev" aria-label="Previous slide" title="Previous (←)">‹</button>
+      <span class="deck-counter"><span id="deck-cur">1</span><span class="deck-slash">/</span><span id="deck-total">1</span></span>
+      <button class="nav-btn" id="nav-next" aria-label="Next slide" title="Next (→)">›</button>
+    </div>
+
+    <div class="chrome-right">
+      <label for="server-addr" class="chrome-k">HQ</label>
+      <input id="server-addr" type="text" value="127.0.0.1:8080" autocomplete="off" spellcheck="false" aria-label="Race-control server address">
       <span id="server-pill" class="pill pill--unknown">SCANNING</span>
-    </div>
-    <div class="hud-meta">
-      <div class="hud-clock" id="hud-clock" aria-label="Live clock">--:--:--</div>
+      <span id="rail-status" class="rail-status rail-status--unknown" title="Live /health">● LINK</span>
+      <span class="deck-clock" id="hud-clock" aria-label="Live clock">--:--:--</span>
       <div class="tier" id="tier-badge" data-tier="unknown">
-        <span class="tier-cap">GRADE TIER</span>
+        <span class="tier-cap">TIER</span>
         <span class="tier-value" id="tier-value">—</span>
       </div>
+      <button class="nav-btn" id="btn-fs" aria-label="Toggle fullscreen" title="Fullscreen (F)">⤢</button>
     </div>
-  </header>
+  </footer>
 
-  <!-- Routed content mount. Each page is rendered here by app.js. -->
-  <main class="stage-mount" id="view" tabindex="-1"></main>
-
+  <!-- Discoverable keyboard hint, auto-fades -->
+  <div class="deck-hint" id="deck-hint">Use <kbd>←</kbd> <kbd>→</kbd> to move · <kbd>F</kbd> fullscreen · <kbd>Esc</kbd> close</div>
 </div>
 
-<!-- Reduced-motion / live-demo hint that never blocks the view -->
+<!-- Image lightbox for Wireshark / evidence screenshots -->
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lightbox-close" id="lightbox-close" aria-label="Close image (Esc)">✕</button>
+  <figure class="lightbox-fig">
+    <img id="lightbox-img" alt="">
+    <figcaption id="lightbox-cap"></figcaption>
+  </figure>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="app.js"></script>

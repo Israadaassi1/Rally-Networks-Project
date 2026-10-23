@@ -21,6 +21,19 @@ from helpers import LiveServer, load_module  # noqa: E402
 cb = load_module("capture_bridge", "mitm/capture_bridge.py")
 
 
+class TestMask(unittest.TestCase):
+    """The console/log mask: a captured secret must never be printed verbatim.
+    The real value still rides in the event dict to the dashboard panel (tested
+    in TestWatchEndToEnd); this guards the *logging* path."""
+
+    def test_mask_hides_value_but_confirms_length(self):
+        self.assertEqual(cb._mask("rally2026"), "•••(9 chars)")
+        self.assertNotIn("rally2026", cb._mask("rally2026"))
+
+    def test_mask_handles_empty(self):
+        self.assertEqual(cb._mask(""), "•••(empty)")
+
+
 class TestExtractEvent(unittest.TestCase):
 
     def test_matches_bettercap_style_line_with_src_ip(self):
@@ -206,6 +219,29 @@ class TestWatchEndToEnd(unittest.TestCase):
         self.assertTrue(ok, "watch() never wrote the local events.jsonl")
         recorded = json.loads(self.out_path.read_text().strip().splitlines()[0])
         self.assertEqual(recorded["username"], "official")
+
+    def test_captured_password_is_not_printed_to_console(self):
+        # Phase 2.3: redact at the point the log is generated, not only in the
+        # frontend. The raw password must never hit stdout, but the event that
+        # reaches the dashboard must still carry it (that's the demonstrated
+        # attack). Collect every print() line the bridge emits and check both.
+        import builtins
+        lines, real_print = [], builtins.print
+        builtins.print = lambda *a, **k: lines.append(" ".join(str(x) for x in a))
+        try:
+            self._append_line(
+                '[http.sniffer] 192.168.100.101 > POST /login '
+                '{"username":"official","password":"supersecret99"}')
+            ok = _wait_until(lambda: len(self.received.snapshot()) >= 1)
+        finally:
+            builtins.print = real_print
+        self.assertTrue(ok, "watch() never forwarded the capture")
+        console = "\n".join(lines)
+        self.assertNotIn("supersecret99", console,
+                          "raw password leaked into console/log output")
+        self.assertIn("CAPTURED", console)  # it did log the capture, just masked
+        # the event itself still carries the real secret for the dashboard panel
+        self.assertEqual(self.received.snapshot()[0]["password"], "supersecret99")
 
     def test_noise_lines_never_produce_an_event(self):
         self._append_line("bettercap starting up")
