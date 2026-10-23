@@ -815,7 +815,7 @@ const topologyPage = {
    ===================================================================== */
 const MITM_STATES = {
   before: { n: '01', label: 'Before', caption: '<strong>Clean link.</strong> Rider 44 talks straight to HQ. Green signal, nobody in the middle. This is the baseline you show first.' },
-  during: { n: '02', label: 'During — ARP spoofed', caption: '<strong>Attacker in the middle.</strong> Rider 13 poisons ARP so the victim\'s traffic re-routes through it (red), then forwards to HQ — the victim notices nothing. The credential panel below stays ARMED until <code>capture_bridge.py</code> reports a <b>real</b> captured login.' },
+  during: { n: '02', label: 'During — ARP spoofed', caption: `<div class="arp-explainer"><div class="arp-kicker">THE WEAKNESS · ARP HAS NO AUTHENTICATION</div><p>Any machine on this network can broadcast <code>"I am 192.168.100.10"</code> — the server's address — and every other machine just believes it.</p><p class="arp-context">ARP was designed in 1982 for trusted networks. It has no way to recognize a hostile device sitting on the network.</p></div><p class="arp-action"><strong>IN THIS DEMO</strong> Rider 13's forged ARP message redirects Rider 44's traffic through the attacker, who forwards it to HQ. The credential panel stays ARMED until <code>capture_bridge.py</code> reports a real captured login.</p>` },
   fix:    { n: '03', label: 'The Fix — TLS', caption: '<strong>HTTPS/TLS.</strong> Same login, now encrypted. The attacker sees only ciphertext and the victim would get a certificate warning on a forged cert. The closing argument, made visual.' },
 };
 

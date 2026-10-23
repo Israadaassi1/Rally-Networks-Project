@@ -315,6 +315,18 @@ code { font-family: var(--mono); color: var(--sand); font-size: .92em; }
 #mitm-svg { width: 100%; height: auto; display: block; }
 .state-caption { padding: 14px 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sand); min-height: 52px; }
 .state-caption strong { color: var(--bone); }
+.arp-explainer { padding: 22px 24px 18px; background: linear-gradient(110deg, rgba(225,6,0,.1), transparent 68%); border-left: 3px solid var(--red); }
+.arp-kicker { margin-bottom: 8px; color: var(--red-hot); font-family: var(--display); font-size: 14px; font-weight: 700; letter-spacing: .16em; }
+.arp-explainer p { max-width: 76ch; color: var(--bone); font-size: clamp(17px, 1.6vw, 21px); line-height: 1.5; }
+.arp-explainer code { color: var(--sand); white-space: nowrap; }
+.arp-explainer .arp-context { margin-top: 8px; color: var(--bone-2); font-size: clamp(15px, 1.3vw, 17px); }
+.arp-action { padding: 14px 24px 18px; color: var(--bone-2); font-size: 15px; line-height: 1.5; }
+.arp-action strong { display: block; margin-bottom: 3px; color: var(--red-hot); font-family: var(--display); font-size: 12px; letter-spacing: .16em; }
+@media (max-width: 600px) {
+  .arp-explainer { padding: 16px; }
+  .arp-action { padding: 12px 16px 16px; }
+  .arp-explainer code { white-space: normal; }
+}
 
 .reveal {
   margin-top: 18px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
