@@ -1,234 +1,51 @@
-<!-- ╔══════════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    RALLY NETWORKS — RACE-CONTROL                   ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════════╝ -->
-
 <div align="center">
 
-<img src="dashboard/assets/cover/sahara.jpg" alt="Rally Networks — desert race-control" width="100%" />
+<img src="docs/readme/hero.webp" alt="Rally Networks. A rally rider on bike number 07 crosses the dunes at sunset. Build it, run it, break it, fix it." width="100%" />
 
-<br/>
+<br/><br/>
 
-# 🏍️ Rally Networks — Race-Control
+**A private network, a real HTTP race-control server for a Tunisian desert rally,<br/>and the attack that proves why plain HTTP is not safe.**
 
-### An HTTP server, a private network, and the attacks that break it
+[![tests](https://github.com/Israadaassi1/Rally-Networks-Project/actions/workflows/tests.yml/badge.svg)](https://github.com/Israadaassi1/Rally-Networks-Project/actions/workflows/tests.yml)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-6E1423?labelColor=0B0A0C&logo=python&logoColor=E6B450)
+![No dependencies](https://img.shields.io/badge/backend-standard%20library%20only-6E1423?labelColor=0B0A0C)
+![CS411](https://img.shields.io/badge/course-CS411%20Computer%20Networks-6E1423?labelColor=0B0A0C)
 
-*A CS411 Computer Networks project — build a private network, run a real HTTP*
-*race-control server on it, then prove why plain HTTP is unsafe and name the cure.*
-
-<br/>
-
-<!-- ── Core stack ──────────────────────────────────────────── -->
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Standard Library](https://img.shields.io/badge/deps-std--lib%20only-2E7D32?style=for-the-badge)
-![HTTP/1.1](https://img.shields.io/badge/protocol-HTTP%2F1.1-E65100?style=for-the-badge)
-![Next.js](https://img.shields.io/badge/deck-Next.js%20(opt)-000000?style=for-the-badge&logo=next.js&logoColor=white)
-
-<!-- ── Topic / status ──────────────────────────────────────── -->
-![Topic](https://img.shields.io/badge/topic-Computer%20Networks-0097A7?style=flat-square)
-![Security](https://img.shields.io/badge/demo-MITM%20%2F%20ARP%20%2F%20DNS-B71C1C?style=flat-square)
-![Fix](https://img.shields.io/badge/fix-TLS%20%2F%20HTTPS-1565C0?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-100%2B%20unittest-6A1B9A?style=flat-square)
-[![CI](https://github.com/Israadaassi1/Rally-Networks-Project/actions/workflows/tests.yml/badge.svg)](https://github.com/Israadaassi1/Rally-Networks-Project/actions/workflows/tests.yml)
-
-<br/>
-
-[**Overview**](#-project-overview) ·
-[**Architecture**](#️-architecture) ·
-[**Quick start**](#️-quick-start) ·
-[**The attacks**](#-security-demonstration-mitm) ·
-[**API**](#-api-reference) ·
-[**Grade tiers**](#-grade-tiers--the-artifacts-that-prove-them)
+[Scope](#scope) · [Quick start](#quick-start) · [Network](#the-network) · [Components](#the-components) · [Seven codes](#the-seven-status-codes) · [Attack](#the-attack-and-the-fix) · [Workflow](#the-workflow) · [API](#api-reference) · [Team](#team)
 
 </div>
 
----
+## What this is
 
-<div align="center">
+Riders and officials connect to a central **race-control server**. It tracks riders, serves a live leaderboard and guards an officials-only area. The project makes one argument in four moves:
 
-> **The honesty rule — project-wide.**
-> Anything that looks like a live capture is **either real, or clearly labelled as a scripted visualization** — never faked and presented as real.
-> The graded proof is always the live `curl` + Wireshark capture, not the pretty UI.
+1. **Build** a private network of three machines.
+2. **Run** a real HTTP server on it, written with nothing but the Python standard library.
+3. **Break** it: a machine on the same network reads an official's password straight off the wire.
+4. **Fix** it: name TLS as the cure, and show the same login turned into ciphertext.
 
-</div>
+## Scope
 
----
+<img src="docs/readme/tiers.svg" alt="Four cumulative grade tiers drawn as rising steps. Fail: no infrastructure by the deadline. Pass: network up and five or more correct status codes. Good: the same demo on three physical laptops. Prestigious: a live MITM attack with a real capture." width="100%" />
 
-## 🧭 Table of contents
+| | What | Where |
+|---|---|---|
+| **Graded** | The private network, the HTTP server, the seven status codes, the physical-machine demo, the ARP attack | [`infra/`](infra), [`server.py`](server.py), [`test_all.sh`](test_all.sh), [`mitm/`](mitm) |
+| **Supporting** | Live dashboard, public results site, slide decks, intro video, DNS-spoofing extra | [`dashboard/`](dashboard), [`public-site/`](public-site), [`showcase/`](showcase), [`web/`](web), [`intro/`](intro) |
+| **Out of scope** | A database, real payments, production deployment, attacks on any network we do not own | |
 
-<table>
-<tr>
-<td valign="top">
+| Tier | Proven by |
+|---|---|
+| **Pass** | `./test_all.sh <server-ip>` ends in `RESULT: PASS` |
+| **Good** | The same run from physical laptops, with the [ping matrix](docs/ping-matrix.md) filled in |
+| **Prestigious** | Wireshark's *Follow HTTP Stream* showing the intercepted login, per the [attack runbook](mitm/attack-runbook.md) |
 
-1. [Project overview](#-project-overview)
-2. [What's inside](#-whats-inside)
-3. [Architecture](#️-architecture)
-4. [Quick start](#️-quick-start)
-5. [Demo walkthrough](#-demo-walkthrough)
+> [!NOTE]
+> **The honesty rule.** Anything that looks like a live capture is either real or labelled as a scripted visualization. The proof is always the `curl` output and the Wireshark capture, never the interface.
 
-</td>
-<td valign="top">
+## Quick start
 
-6. [Security demonstration (MITM)](#-security-demonstration-mitm)
-7. [API reference](#-api-reference)
-8. [Grade tiers](#-grade-tiers--the-artifacts-that-prove-them)
-9. [Repository structure](#-repository-structure)
-10. [Tech stack](#️-tech-stack)
-
-</td>
-<td valign="top">
-
-11. [Team & roles](#-team--roles)
-12. [Automated tests](#-automated-tests)
-13. [Troubleshooting](#-troubleshooting)
-14. [Configuration](#️-configuration)
-15. [Ethics & scope](#️-ethics--scope)
-
-</td>
-</tr>
-</table>
-
----
-
-## 📖 Project overview
-
-**Rally Networks** simulates the central server of a desert motorcycle rally — and
-the two things an attacker can do to it on an unencrypted network.
-
-Riders and race officials connect to a **race-control** HTTP server that tracks
-riders, serves a live leaderboard, and guards an officials-only admin area. The
-project then shows that because the traffic is **plain HTTP**, a machine on the
-same network can read logins — and even payment details — straight off the wire,
-and that **TLS (HTTPS)** is the cure.
-
-```mermaid
-flowchart LR
-    A["🏗️ Build a<br/>private network"] --> B["🖥️ Run a real<br/>HTTP server"]
-    B --> C["🎭 Wrap it in<br/>realistic GUIs"]
-    C --> D["🕵️ Break it with<br/>MITM attacks"]
-    D --> E["🔐 Name & justify<br/>the fix: TLS"]
-
-    classDef build fill:#4A0E18,stroke:#C9A876,color:#F4EFE7;
-    classDef attack fill:#B71C1C,stroke:#E10600,color:#fff;
-    classDef fix fill:#1565C0,stroke:#90CAF9,color:#fff;
-    class A,B,C build;
-    class D attack;
-    class E fix;
-```
-
-> Nothing is mocked — **every number shown anywhere is a real HTTP response from the backend.**
-
----
-
-## 🧩 What's inside
-
-The repo has **one backend** and several **front-ends / tools** that are all clients of it.
-
-| Component | Path | Port | What it is | Graded? |
-|---|---|:---:|---|:---:|
-| 🖥️ **Backend (race-control)** | `server.py` | `8080` | The real HTTP API. Std-library only. The thing the jury grades and the attacks target. | ✅ |
-| 📊 **Dashboard / keynote** (GUI 1) | `dashboard/` | `9090` | A themed, animated presentation layer that reads **live** data and dramatizes the demo. | ❌ |
-| 🌐 **Public site** (GUI 2) | `public-site/` | `8090` | A realistic rally results site a fan would visit — the MITM **target**. Includes a demo ticket checkout. | ❌ |
-| 🕵️ **MITM kit** | `mitm/` | — | Runbooks + `capture_bridge.py`, which forwards **genuine** captured logins/payments into the dashboard. | ⚙️ opt |
-| 🎞️ **Slide decks** | `showcase/`, `web/` | 9191 / 3000 | Two optional presentation decks (vanilla; Next.js + three.js). | ❌ |
-
-<details>
-<summary><b>The one-line difference between the four live pieces</b></summary>
-
-<br/>
-
-- **Backend (`server.py`)** — the only thing that holds data and answers API calls. Everything else is a *client*.
-- **Dashboard (`dashboard/`, GUI 1)** — for **us**, facing the jury: fires the graded scenarios and shows the attack narrative. Never stores data; proxies to the backend.
-- **Public site (`public-site/`, GUI 2)** — the **victim's** view: a normal-looking results site + a demo checkout. It is what the MITM attack intercepts.
-- **MITM (`mitm/`)** — the **attacker's** tooling: ARP/DNS spoof runbooks and a bridge that pipes *real* captures into the dashboard. Requires an isolated lab.
-
-</details>
-
-### ✨ Feature highlights
-
-<table>
-<tr><td>
-
-**✅ Implemented & tested**
-- Std-lib HTTP server with **7** distinct status codes
-- Role-based auth — token login, officials-only `/admin` (`401` vs `403`)
-- `QUERY /riders` — RFC 9110 safe, read-only filter method
-- Live 5-page dashboard reading real `/health` + `/leaderboard`
-- Public results site with an honest "feed offline" state
-- Demo ticket checkout — Luhn-validated mock `POST /pay` (**no real charge, stores nothing**)
-- Capture bridge that **never fabricates** a hit
-- **100+** std-lib `unittest` tests over real sockets
-
-</td><td>
-
-**⚙️ Optional / lab-dependent**
-- **Attack 1 — ARP MITM** (bettercap + Wireshark)
-- **Attack 2 — DNS spoofing** (forge `race.hq.lab`)
-- Real Wireshark **packet evidence** screenshots
-- **Next.js** jury deck + **Remotion** intro video
-
-</td></tr>
-</table>
-
----
-
-## 🏗️ Architecture
-
-### Local single-machine layout (the default — what `start-local.ps1` starts)
-
-Everything runs on one laptop. The two front-ends are *clients* of the one backend.
-
-```mermaid
-flowchart TB
-    subgraph browser["🧑‍💻 Your browser"]
-      G1["Dashboard · GUI 1"]
-      G2["Public site · GUI 2"]
-    end
-    subgraph machine["💻 One laptop"]
-      D["dashboard/server.py<br/>:9090 — proxy + static"]
-      P["dashboard/server.py<br/>:8090 — public mode"]
-      B["<b>server.py</b><br/>:8080 — the real API ⭐"]
-    end
-    G1 -->|"/api/* proxy"| D --> B
-    G2 -->|"/api/leaderboard"| P --> B
-    G2 -.->|"POST /pay — direct, plaintext ⚠️"| B
-
-    classDef api fill:#4A0E18,stroke:#C9A876,color:#F4EFE7,stroke-width:2px;
-    classDef front fill:#0B0A0C,stroke:#8A7355,color:#F4EFE7;
-    class B api;
-    class G1,G2,D,P front;
-```
-
-- The **dashboard server** runs **twice** — GUI 1 (full) on `9090`, GUI 2 (public mode) on `8090`. Same code, different env vars; no second backend needed.
-- The **public site's checkout posts directly to the backend on `8080`** (not through the proxy) — on purpose: that is where the attacker sits, so the card data is visible on the wire there, exactly like the login.
-
-### Request flow
-
-```mermaid
-sequenceDiagram
-    actor U as Browser (GUI)
-    participant F as Front-end server<br/>(:9090 / :8090)
-    participant B as Backend server.py<br/>(:8080)
-    U->>F: GET /  (static files)
-    F-->>U: HTML / CSS / JS
-    U->>F: GET /api/leaderboard
-    Note over F: allowlist check<br/>(not an open proxy)
-    F->>B: GET /leaderboard
-    B-->>F: 200 real JSON
-    F-->>U: live data rendered
-```
-
-> The front-end proxies only an **allowlist** of API calls — only allowlisted
-> `host:port` upstreams are reachable. The full multi-machine & VirtualBox-lab
-> topologies live in **[`docs/multi-machine-guide.md`](docs/multi-machine-guide.md)**.
-
----
-
-## ▶️ Quick start
-
-> **Prerequisites:** Python **3.10+** on `PATH` and a web browser. **No `pip install`** —
-> the backend, dashboard, and tests are standard-library only.
-
-### Option A — one command (recommended)
+You need Python 3.10 or newer and a browser. There is nothing to install.
 
 ```powershell
 git clone https://github.com/Israadaassi1/Rally-Networks-Project.git
@@ -236,345 +53,327 @@ cd Rally-Networks-Project
 .\start-local.ps1
 ```
 
-This starts all three services, waits until each answers, and prints:
-
-| Service | URL |
+| Service | Open |
 |---|---|
-| 🖥️ Backend | `http://127.0.0.1:8080` |
-| 📊 GUI 1 — Dashboard | `http://127.0.0.1:9090` |
-| 🌐 GUI 2 — Public site | `http://127.0.0.1:8090` |
+| Backend API | `http://127.0.0.1:8080` |
+| Dashboard (GUI 1) | `http://127.0.0.1:9090` |
+| Public site (GUI 2) | `http://127.0.0.1:8090` |
 
-> **It is safe:** a busy port is **reused** (no second server, nothing killed), and
-> **Ctrl+C** stops **only** the processes it started — never unrelated `python` work.
-
-### Option B — by hand
-
-```powershell
-python server.py                       # Terminal 1 — backend  -> :8080  (always first)
-python dashboard/server.py             # Terminal 2 — GUI 1     -> :9090
-
-$env:RALLY_PORT="8090"; $env:RALLY_STATIC_DIR="public-site"; $env:RALLY_PUBLIC_MODE="1"
-python dashboard/server.py             # Terminal 3 — GUI 2     -> :8090
-```
-
-```powershell
-# Health checks
-curl.exe http://127.0.0.1:8080/health      # {"status":"up","service":"race-control"}
-curl.exe http://127.0.0.1:9090/api/config
-```
-
-> **Linux / WSL:** same commands with `python3`. **Multi-machine / VM lab:** don't use
-> `start-local.ps1` — follow [`docs/multi-machine-guide.md`](docs/multi-machine-guide.md).
-
----
-
-## 🎬 Demo walkthrough
-
-**Steps 1–5 are the normal app** (one laptop, no extra setup). **Steps 6–7 need Wireshark / an isolated lab** and are optional.
-
-```mermaid
-flowchart LR
-    S1["1 · Start<br/>backend"] --> S2["2 · /health<br/>is up"]
-    S2 --> S3["3 · Open<br/>both GUIs"]
-    S3 --> S4["4 · RUN ALL<br/>7 codes land"]
-    S4 --> S5["5 · Error cases<br/>404 · 401 · 500"]
-    S5 -.-> S6["6 · Wireshark<br/>capture"]
-    S6 -.-> S7["7 · Live MITM<br/>reveal"]
-
-    classDef core fill:#2E7D32,stroke:#A5D6A7,color:#fff;
-    classDef opt fill:#37474F,stroke:#90A4AE,color:#fff,stroke-dasharray:4 3;
-    class S1,S2,S3,S4,S5 core;
-    class S6,S7 opt;
-```
-
-1. **Start the backend.** `python server.py` (or `.\start-local.ps1` for all three).
-2. **Confirm health.** `curl.exe http://127.0.0.1:8080/health` → `{"status":"up"...}`.
-3. **Open the GUIs.** Dashboard `:9090`, public site `:8090`.
-4. **HTTP scenarios.** On the Dashboard **Console** (press `2`), click **RUN ALL** — watch the seven real status codes land and the tier badge climb. (Or `./test_all.sh 127.0.0.1`.)
-5. **Error handling.** Rider lookup id `999` → `404`; wrong password → `401`; Crash → `500`. On the public site, submit checkout empty (validation), then test card `4242 4242 4242 4242` (mock confirmation).
-6. **Capture in Wireshark** *(needs Wireshark + Npcap)* — filter `http and tcp.port == 8080`, fire a login, follow the HTTP stream to see the plaintext body.
-7. **Live MITM** *(needs isolated lab + Linux attacker)* — follow the [ARP](mitm/attack-runbook.md) or [DNS](mitm/dns-spoof-runbook.md) runbook, run `capture_bridge.py`, watch the reveal panel light up with a **real** capture.
-
----
-
-## 🔐 Security demonstration (MITM)
-
-> ⚠️ **These attacks run only on our own isolated network, against our own machines,
-> as a controlled demonstration.** Spoofing a network you do not own is illegal.
-> The purpose is defensive — show the weakness, justify the fix.
-
-### Attack 1 — ARP spoofing
-
-The attacker poisons ARP to sit between victim and server, enables IP forwarding so
-the victim notices nothing, and captures the traffic. Because the login travels as
-**plain HTTP**, the captured body is readable.
-
-```mermaid
-sequenceDiagram
-    participant V as 🏍️ Victim
-    participant A as 🕵️ Attacker (MITM)
-    participant S as 🖥️ Server :8080
-    Note over A: arp.spoof on + ip_forward=1
-    V->>A: POST /login (thinks A is the server)
-    A->>S: forwards request (victim stays online)
-    S-->>A: 200 OK
-    A-->>V: 200 OK
-    Note over A: 🎯 Wireshark captures the plaintext:<br/>{"username":"official","password":"rally2026"}
-```
-
-### Attack 2 — DNS spoofing
-
-A client that reaches the server by the hostname `race.hq.lab` is pointed at the
-attacker by a **forged DNS answer**. This is an *additional* attack on a name-using
-client — the IP-only graded path has no DNS lookup to attack.
-
-```mermaid
-sequenceDiagram
-    participant V as 🏍️ Victim (uses hostname)
-    participant A as 🕵️ Attacker (dns.spoof)
-    participant S as 🖥️ Real server
-    V->>A: Who is race.hq.lab?
-    A-->>V: 🪤 It's me! (forged A record)
-    V->>A: POST /login to "race.hq.lab"
-    Note over A: captures credentials,<br/>optionally relays to S
-```
-
-> Scoping note: [`docs/dns-spoofing-decision.md`](docs/dns-spoofing-decision.md) ·
-> Full steps: [`mitm/dns-spoof-runbook.md`](mitm/dns-spoof-runbook.md)
-
-### The fix — TLS (HTTPS) 🔒
-
-The attacker can still sit in the middle, but the body is **encrypted ciphertext**, so
-the captured login is unreadable; TLS also **authenticates the server** (the spoof
-triggers a certificate warning), and **DNSSEC** authenticates the DNS answer itself.
+The script reuses a port that is already busy, and `Ctrl+C` stops only what it started.
 
 <details>
-<summary><b>📸 Real packet evidence (click to expand)</b></summary>
+<summary><b>Start each service by hand, or use Linux / macOS</b></summary>
 
 <br/>
 
-| Plain HTTP — filtered capture | Plain HTTP — credentials in the clear | HTTPS — unreadable ciphertext |
-|:---:|:---:|:---:|
-| <img src="dashboard/assets/evidence/12-wireshark-filter.png" width="260"/> | <img src="dashboard/assets/evidence/13-follow-http-stream.png" width="260"/> | <img src="dashboard/assets/evidence/15-https-ciphertext.png" width="260"/> |
-| `http and tcp.port == 8080` | Follow → HTTP Stream | the same login, over TLS |
+```powershell
+# Terminal 1: the backend, always first
+python server.py
 
-*These are real captures. Until they are taken, the slides honestly show "AWAITING CAPTURE".*
+# Terminal 2: the dashboard
+python dashboard/server.py
+
+# Terminal 3: the public site (same server, public mode)
+$env:RALLY_PORT="8090"; $env:RALLY_STATIC_DIR="public-site"; $env:RALLY_PUBLIC_MODE="1"
+python dashboard/server.py
+```
+
+```bash
+# Linux / macOS / WSL
+python3 server.py
+python3 dashboard/server.py
+RALLY_PORT=8090 RALLY_STATIC_DIR=public-site RALLY_PUBLIC_MODE=1 python3 dashboard/server.py
+```
+
+Check it with `curl http://127.0.0.1:8080/health`, which returns `{"status": "up", "service": "race-control"}`.
+
+For several laptops or the VirtualBox lab, follow the [multi-machine guide](docs/multi-machine-guide.md).
 
 </details>
 
-### Attacker helper scripts (`scripts/`, Linux)
+## The network
+
+<img src="docs/readme/network-3d.webp" alt="Animated 3D scale model of the lab. Three rally camps on a dune: the HQ server at 192.168.100.10 port 8080, Client1 who becomes the victim, and Client2 who becomes the attacker, joined by the private network intnet, 192.168.100.0/24." width="100%" />
+
+Three machines share one private network. Each has two adapters: **NAT** for the internet and **`intnet`** for race traffic.
+
+| Machine | Address on `intnet` | Role |
+|---|---|---|
+| **HQ** | `192.168.100.10`, fixed by [netplan](infra/60-intnet.yaml) | Runs `server.py` on port 8080 |
+| **Client1** | DHCP, `.101` to `.200` | A rider or official, later the victim |
+| **Client2** | DHCP, `.101` to `.200` | A spectator, later the attacker |
+
+Setup files: [DHCP](infra/dhcp-setup.txt) · [adapter checklist](infra/adapter-checklist.md) · [ping matrix](docs/ping-matrix.md)
+
+## The components
+
+<img src="docs/readme/components.svg" alt="Isometric diagram. The browser talks to the dashboard on port 9090 and the public site on port 8090. Both proxy allowed calls to the backend server.py on port 8080. The public site checkout also sends plaintext payment data straight to port 8080." width="100%" />
+
+One backend holds the data. Everything else is a client of it.
+
+| Component | Port | What it does |
+|---|:---:|---|
+| **Backend**, [`server.py`](server.py) | 8080 | The HTTP API. The only piece that is graded as a server, and the one the attack targets. |
+| **Dashboard**, [`dashboard/`](dashboard) | 9090 | A 14-slide live keynote. Fires real requests and shows the real answers. |
+| **Public site**, [`public-site/`](public-site) | 8090 | The fan-facing results page, with a demo ticket checkout. The victim's view. |
+| **MITM kit**, [`mitm/`](mitm) | | Runbooks, plus a bridge that forwards genuine captures to the dashboard. |
+| **Decks**, [`showcase/`](showcase) and [`web/`](web) | 9191 / 3000 | Optional presentation material. |
+
+<table>
+<tr>
+<td width="50%"><img src="docs/readme/console.webp" alt="Screenshot of the dashboard console after RUN ALL, listing real responses 200, 500, 405, 403, 401, 400 and 404 with their latency." /></td>
+<td width="50%"><img src="docs/readme/public-site.webp" alt="Screenshot of the public site, The Sahara Rally 2026, showing three riders and L. Trabelsi leading on 205 km." /></td>
+</tr>
+<tr>
+<td align="center"><b>Dashboard console</b> after RUN ALL</td>
+<td align="center"><b>Public site</b> reading the live leaderboard</td>
+</tr>
+</table>
+
+**How a page gets its data.** The front-end servers are not open proxies. They forward a fixed set of calls, and only to approved addresses.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#0B0A0C","primaryColor":"#6E1423","primaryTextColor":"#F4EFE7","primaryBorderColor":"#E6B450","lineColor":"#C19A6B","actorBkg":"#6E1423","actorTextColor":"#F4EFE7","actorBorder":"#E6B450","actorLineColor":"#C19A6B","signalColor":"#C19A6B","signalTextColor":"#A8763E","noteBkgColor":"#E6B450","noteTextColor":"#0B0A0C","noteBorderColor":"#B07D28"}}}%%
+sequenceDiagram
+    participant U as Browser
+    participant F as Front-end server
+    participant B as Backend :8080
+    U->>F: GET /api/leaderboard
+    Note over F: Is this call allowed?<br/>Is this address approved?
+    F->>B: GET /leaderboard
+    B-->>F: 200 and JSON
+    F-->>U: live standings
+```
+
+## The seven status codes
+
+<img src="docs/readme/codes.svg" alt="Timing tower of the seven graded codes. 200 OK: rider found. 400 Bad Request: broken JSON. 401 Unauthorized: no token. 403 Forbidden: known but not allowed. 404 Not Found: no such rider. 405 Method Not Allowed: wrong verb on a real route. 500 Server Error: deliberate crash." width="100%" />
+
+Fire them all from any machine on the network:
+
+```bash
+./test_all.sh 192.168.100.10
+```
+
+**401 or 403?** They answer different questions. `401` means *I don't know who you are*. `403` means *I know you, and you still can't come in*.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"lineColor":"#C19A6B","edgeLabelBackground":"#E3C48E","tertiaryTextColor":"#0B0A0C"}}}%%
+flowchart LR
+    R(["GET /admin"]) --> T{"Valid token?"}
+    T -->|no| A["401<br/>Who are you?"]
+    T -->|yes| O{"Official?"}
+    O -->|no| F["403<br/>Not you"]
+    O -->|yes| K["200<br/>Welcome"]
+    classDef q fill:#6E1423,stroke:#E6B450,color:#F4EFE7
+    classDef no fill:#3A0A12,stroke:#FF4A3D,color:#F4EFE7
+    classDef ok fill:#0F3D2A,stroke:#2FD08A,color:#F4EFE7
+    class R,T,O q
+    class A,F no
+    class K ok
+```
+
+## The attack and the fix
+
+> [!WARNING]
+> These attacks run only on our own isolated lab, against our own machines. Spoofing a network you do not own is illegal. Read the [ethics banner](mitm/ethics-banner.md) first.
+
+<img src="docs/readme/attack.svg" alt="Scripted visualization in three lanes. Before: the login goes straight from the victim to HQ. During: ARP spoofing routes it through the attacker, who reads the username and password. The fix: with TLS the attacker still relays the traffic but sees only encrypted data." width="100%" />
+
+**Why it works, link by link:**
+
+1. ARP has no authentication, so the attacker's lie about who owns the address is believed.
+2. IP forwarding keeps the victim online, so nothing looks wrong.
+3. HTTP is plaintext, so the login is simply there to read.
+
+**Why TLS fixes it:** the attacker can still sit in the middle, but the body is encrypted, and impersonating HQ now triggers a certificate warning.
+
+### The evidence
+
+These are real Wireshark captures, taken on one machine's loopback adapter. They prove what plain HTTP exposes and what TLS hides. The interception itself is demonstrated live.
+
+| Plain HTTP: the login is readable | HTTPS: the same login is not |
+|:---:|:---:|
+| <img src="dashboard/assets/evidence/13-follow-http-stream.png" alt="Wireshark Follow HTTP Stream window showing POST /login with the username official and password rally2026 in clear text" width="400" /> | <img src="dashboard/assets/evidence/15-https-ciphertext.png" alt="Wireshark capture of the same login over TLS, showing only encrypted application data" width="400" /> |
+
+<details>
+<summary><b>Optional second attack: DNS spoofing</b></summary>
+
+<br/>
+
+A client that uses the name `race.hq.lab` can be sent to the wrong machine by a forged DNS answer. The graded path uses IP addresses only, so this is an extra. See the [decision note](docs/dns-spoofing-decision.md) and the [runbook](mitm/dns-spoof-runbook.md).
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#0B0A0C","actorBkg":"#6E1423","actorTextColor":"#F4EFE7","actorBorder":"#E6B450","actorLineColor":"#C19A6B","signalColor":"#C19A6B","signalTextColor":"#A8763E","noteBkgColor":"#E10600","noteTextColor":"#FFFFFF","noteBorderColor":"#6E1423"}}}%%
+sequenceDiagram
+    participant V as Victim
+    participant A as Attacker
+    participant S as Real HQ
+    V->>A: Who is race.hq.lab?
+    A-->>V: I am (forged answer)
+    V->>A: POST /login
+    Note over A: reads the login
+    A->>S: may relay it onward
+```
+
+</details>
+
+<details>
+<summary><b>Attacker commands (Linux, isolated lab only)</b></summary>
+
+<br/>
 
 | Command | What it does |
 |---|---|
-| `bash scripts/start-attacker.sh arp <victim-ip>` | IP-forward + bettercap ARP MITM (Attack 1) |
-| `bash scripts/start-attacker.sh dns <victimB-ip>` | IP-forward + bettercap ARP + `dns.spoof` (Attack 2) |
-| `bash scripts/stop-attacker.sh` | stop bettercap, disable forwarding, cleanup reminder |
-| `powershell -File scripts/capture-local-evidence.ps1` | regenerate HTTP + TLS traffic for the evidence screenshots |
+| `bash scripts/start-attacker.sh arp <victim-ip>` | IP forwarding and ARP spoofing with bettercap |
+| `bash scripts/start-attacker.sh dns <victim-ip>` | The same, plus DNS spoofing |
+| `bash scripts/stop-attacker.sh` | Stops bettercap and turns forwarding off |
+| `powershell -File scripts/capture-local-evidence.ps1` | Windows: regenerates the HTTP and TLS traffic for the captures above |
 
----
-
-## 🌐 API reference
-
-| Method | Path | Description | Status codes |
-|:---|:---|:---|:---|
-| `GET` | `/` | Service info (JSON directory of endpoints) | `200` |
-| `GET` | `/health` | Liveness check | `200` |
-| `GET` | `/leaderboard` | All riders, sorted by distance | `200` |
-| `GET` | `/riders/<id>` | Look up one rider | `200` `400` `404` |
-| `QUERY` | `/riders` | Filter riders by a JSON body (read-only) | `200` `400` `404` `405` `415` |
-| `POST` | `/riders/<id>/telemetry` | A bike submits a position update | `200` `400` `404` |
-| `POST` | `/login` | Official or rider authenticates | `200` `400` `401` |
-| `POST` | `/pay` | **DEMO** mock ticket checkout (no real charge) | `200` `400` `422` `405` |
-| `GET` | `/admin` | Officials-only control panel | `200` `401` `403` |
-| `POST` | `/admin/seed-demo` | Officials-only: load synthetic demo riders (idempotent) | `200` `401` `403` |
-| `GET` | `/crash` | Deliberately throws (demonstrates `500`) | `500` |
-
-> `DELETE`/`PUT` on a real route return `405`; on an unknown path, `404`. Verbs the
-> server never implements (`HEAD`, …) fall through to stdlib `501 Not Implemented`.
-
-### The seven status codes
-
-| Code | Name | Triggered by |
-|:---:|:---|:---|
-| `200` 🟢 | OK | Request to an existing resource |
-| `400` 🟠 | Bad Request | Malformed / incomplete body |
-| `401` 🔴 | Unauthorized | *"I don't know who you are"* — no / bad credentials |
-| `403` 🔴 | Forbidden | *"I know you, and you still can't do this"* |
-| `404` ⚫ | Not Found | Resource or route does not exist |
-| `405` 🟡 | Method Not Allowed | Valid route, wrong HTTP method |
-| `500` 🟣 | Internal Server Error | Unhandled error on the server |
-
-### Test accounts
-
-| Username | Password | Role | Token |
-|---|---|---|---|
-| `official` | `rally2026` | `admin` | `token-official` |
-| `rider7` | `bike7` | `rider` | `token-rider7` |
-
-> ⚠️ Credentials and the demo card are sent over **plain HTTP on purpose** — that is
-> exactly what the MITM demo captures. Never use a real card; the test card is `4242 4242 4242 4242`.
-
----
-
-## 🏁 Grade tiers → the artifacts that prove them
-
-```mermaid
-flowchart LR
-    F["🟥 FAIL<br/>infra not ready"]:::fail --> P["🟩 PASS<br/>infra + 5+ codes"]:::pass
-    P --> G["🟦 GOOD<br/>3 physical machines"]:::good --> X["🟪 PRESTIGIOUS<br/>+ live MITM attack"]:::pres
-    classDef fail fill:#7f1d1d,stroke:#fca5a5,color:#fff;
-    classDef pass fill:#14532d,stroke:#86efac,color:#fff;
-    classDef good fill:#1e3a8a,stroke:#93c5fd,color:#fff;
-    classDef pres fill:#581c87,stroke:#d8b4fe,color:#fff;
-```
-
-| Tier | Requirement | Proven by |
-|---|---|---|
-| 🟥 **Fail** | Infrastructure not ready by the deadline | — |
-| 🟩 **Pass** | Infra ready **and** 5+ correct status codes | `server.py` running; `./test_all.sh` all green |
-| 🟦 **Good** | Pass, on **3 physical machines** over a hotspot | `docs/ping-matrix.md` with real IPs |
-| 🟪 **Prestigious** | Good, plus a live **MITM attack** | Wireshark Follow-HTTP-Stream of the plaintext login |
-
-The checkbox-by-checkbox build order is in **[`ROADMAP.md`](ROADMAP.md)**.
-
----
-
-## 📂 Repository structure
-
-```
-Rally-Networks-Project/
-├── 🖥️  server.py            # BACKEND — the graded race-control HTTP API (:8080, std-lib)
-├── 🚀  start-local.ps1      # one-command local launcher (safe port handling)
-├── 🧪  test_all.sh          # client smoke test — fires every scenario, PASS/FAIL table
-├── 📊  dashboard/           # GUI 1 — live dashboard/keynote (:9090) + proxy + public mode
-│   ├── server.py            #   static server + allowlisted API proxy + /api/mitm-events
-│   ├── app.js               #   the five animated pages (canvas / SVG / fetch)
-│   └── assets/evidence/     #   real Wireshark screenshots drop here
-├── 🌐  public-site/         # GUI 2 — public results site + DEMO checkout (:8090)
-├── 🕵️  mitm/                # MITM kit — runbooks, ethics banner, capture_bridge.py
-├── 🏗️  infra/               # VM/network setup: netplan, DHCP, adapter checklist
-├── 📚  docs/                # multi-machine guide, runbooks, jury Q&A, decisions
-├── ✅  tests/               # std-lib unittest suite (real sockets, nothing mocked)
-├── 🔧  scripts/             # start/stop attacker, local evidence capture, verify
-├── 🎞️  showcase/ · web/ · intro/   # optional decks (vanilla / Next.js) + Remotion video
-├── 🗺️  ROADMAP.md           # zero-to-Prestigious build sequence
-└── 📝  BUILD-GUIDE.md       # long-form build notes
-```
-
-Each subdirectory has its own README with the detail for that component.
-
----
-
-## 🛠️ Tech stack
-
-<div align="center">
-
-![Python](https://img.shields.io/badge/Python%203-stdlib%20http.server-3776AB?logo=python&logoColor=white)
-![HTML5](https://img.shields.io/badge/HTML5-vanilla-E34F26?logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-vanilla-1572B6?logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black)
-![Next.js](https://img.shields.io/badge/Next.js-deck%20(opt)-000000?logo=next.js&logoColor=white)
-![Three.js](https://img.shields.io/badge/three.js-cover%20(opt)-000000?logo=three.js&logoColor=white)
-
-![VirtualBox](https://img.shields.io/badge/VirtualBox-VM%20lab-183A61?logo=virtualbox&logoColor=white)
-![Ubuntu](https://img.shields.io/badge/Ubuntu-Server%20%2F%20Desktop-E95420?logo=ubuntu&logoColor=white)
-![Wireshark](https://img.shields.io/badge/Wireshark-capture-1679A7?logo=wireshark&logoColor=white)
-![bettercap](https://img.shields.io/badge/bettercap-ARP%20%2F%20DNS%20spoof-333333)
-![curl](https://img.shields.io/badge/curl-client%20tests-073551?logo=curl&logoColor=white)
-
-</div>
-
-> **Why the standard library?** It needs no installation on the VMs, and emitting each
-> status code by hand (`self.send_response(code)`) shows the HTTP mechanics directly
-> rather than hiding them behind a framework.
-
----
-
-## 👥 Team & roles
-
-A four-person senior SE team (Group 1, CS411). The grade depends on the whole arc
-working together — *never let one person answer everything in the code review.*
-
-| Role | Owns | Tier |
-|---|---|:---:|
-| **Member 1 — Infrastructure & Networking** | 3 VMs, two adapters each, DHCP, static server IP, the ping matrix; hotspot, firewall rules, client-isolation test | 🟥→🟩 gate |
-| **Member 2 — HTTP Server & Code Review** | `server.py`, all 7 scenarios, `test_all.sh`, the `tests/` suite + CI; leads the code review | 🟩 Pass |
-| **Member 3 — Attack Operator** | Live MITM: ARP spoof, IP forwarding, cleanup/restore; delivers the ethics banner out loud | 🟪 offense |
-| **Member 4 — Capture, Evidence & Presentation** | Wireshark narration, all screenshots, fallback video, the deck, timekeeping, the optional dashboard | 🟪 analysis |
-
----
-
-## ✅ Automated tests
-
-```powershell
-python -m unittest discover -s tests
-```
-
-**100+** tests over **real sockets, real HTTP requests, nothing mocked** — covering all
-seven scenarios plus edge cases. CI runs on Python 3.10 and 3.13 via
-[GitHub Actions](.github/workflows/tests.yml). See [`tests/README.md`](tests/README.md).
-
-> A sanity check before a demo — **not** a substitute for the real `curl`/Wireshark
-> evidence the jury grades.
-
----
-
-## 🧯 Troubleshooting
-
-<details>
-<summary><b>Common symptoms & safe fixes (click to expand)</b></summary>
-
-<br/>
-
-| Symptom | Diagnose | Safe fix |
-|---|---|---|
-| **Port already in use** (`WinError 10048`) | `Get-NetTCPConnection -LocalPort 8080 -State Listen` shows the PID | Use another port: `python server.py 8081`. `start-local.ps1` reuses a busy port. Stop only the one PID if it's yours. |
-| **`WinError 10013` on 8080** | Windows reserves some ranges | Pick another port: `python server.py 8085`, point the GUIs at it. |
-| **Backend unavailable** ("NO SIGNAL") | `curl.exe http://127.0.0.1:8080/health` | Start/restart `server.py`. The GUIs never fake data. |
-| **Dashboard refuses your address** | Not on the allowlist (open-proxy guard) | Launch with `RALLY_ALLOWED_SERVERS="<ip>:8080"`. |
-| **Another computer can't reach the server** | Wrong IP or firewall | `ping <ip>` then `curl.exe http://<ip>:8080/health`. In a browser `localhost` means *that* machine — use the real IP. |
-| **Checkout "could not reach payment server"** | Public site posts to `:8080` directly | Ensure `server.py` runs the current code (`/pay` route); restart if an older instance is up. |
-| **bettercap won't run on Windows** | Needs Linux L2 access; WSL2 is NAT'd | Run the attacker as **Kali in VirtualBox (bridged)** or a Kali live USB. |
-
-More in [`docs/multi-machine-guide.md`](docs/multi-machine-guide.md#troubleshooting).
+`mitm/capture_bridge.py` watches the attacker's log and forwards real captures to the dashboard. With no capture, the panel stays empty.
 
 </details>
 
----
+## The workflow
 
-## ⚙️ Configuration
+Seven build phases, drawn as a rally across Tunisia. The towns are real and the route is invented.
 
-Nothing machine-specific is committed — everything is passed at run time.
+<img src="docs/readme/route.svg" alt="Map of Tunisia with an animated rally route. 0 Tunis: set up. 1 Kairouan: build the VMs. 2 Gafsa: the gate, ping matrix all green. 3 Tozeur: the server and seven status codes. 4 Douz: go physical on three laptops. 5 Ksar Ghilane: the attack. 6 Djerba: lock it down." width="100%" />
 
-| Value | How it's set | Default |
+The full checklist is in the [roadmap](ROADMAP.md), and the long-form notes are in the [build guide](BUILD-GUIDE.md).
+
+**Explore the route.** Drag, zoom, and click a marker:
+
+```geojson
+{"type":"FeatureCollection","features":[
+{"type":"Feature","properties":{"stroke":"#E10600","stroke-width":4,"name":"Rally route (invented)"},"geometry":{"type":"LineString","coordinates":[[10.18,36.80],[10.10,35.68],[8.78,34.42],[8.13,33.92],[9.02,33.46],[9.64,32.99],[10.86,33.85]]}},
+{"type":"Feature","properties":{"marker-color":"#6E1423","name":"0 Tunis","phase":"Set up"},"geometry":{"type":"Point","coordinates":[10.18,36.80]}},
+{"type":"Feature","properties":{"marker-color":"#6E1423","name":"1 Kairouan","phase":"Build the VMs"},"geometry":{"type":"Point","coordinates":[10.10,35.68]}},
+{"type":"Feature","properties":{"marker-color":"#6E1423","name":"2 Gafsa","phase":"The gate: ping matrix"},"geometry":{"type":"Point","coordinates":[8.78,34.42]}},
+{"type":"Feature","properties":{"marker-color":"#6E1423","name":"3 Tozeur","phase":"The server"},"geometry":{"type":"Point","coordinates":[8.13,33.92]}},
+{"type":"Feature","properties":{"marker-color":"#6E1423","name":"4 Douz","phase":"Go physical"},"geometry":{"type":"Point","coordinates":[9.02,33.46]}},
+{"type":"Feature","properties":{"marker-color":"#E10600","name":"5 Ksar Ghilane","phase":"The attack"},"geometry":{"type":"Point","coordinates":[9.64,32.99]}},
+{"type":"Feature","properties":{"marker-color":"#E6B450","name":"6 Djerba","phase":"Lock it down"},"geometry":{"type":"Point","coordinates":[10.86,33.85]}}
+]}
+```
+
+## Run the demo
+
+1. Start everything with `.\start-local.ps1` and open the dashboard.
+2. Press `→` until slide 4, the **Race-Control Console**, and click **RUN ALL**. All seven codes land.
+3. On the public site, submit the checkout empty to see validation, then use the test card `4242 4242 4242 4242`.
+4. In Wireshark, filter `http and tcp.port == 8080`, send a login, and follow the HTTP stream.
+5. In the isolated lab, follow the [ARP runbook](mitm/attack-runbook.md) for the live interception.
+
+The timed version is in the [demo runbook](docs/demo-runbook.md), with a [fallback plan](docs/fallback-plan.md) and [jury questions](docs/jury-questions.md).
+
+## API reference
+
+| Method | Path | What it does | Codes |
+|:---|:---|:---|:---|
+| `GET` | `/` | Lists the endpoints | `200` |
+| `GET` | `/health` | Liveness check | `200` |
+| `GET` | `/leaderboard` | All riders, furthest first | `200` |
+| `GET` | `/riders/<id>` | One rider | `200` `400` `404` |
+| `QUERY` | `/riders` | Filters riders with a JSON body, read-only | `200` `400` `415` |
+| `POST` | `/riders/<id>/telemetry` | A bike reports its distance | `200` `400` `404` |
+| `POST` | `/login` | Returns a token | `200` `400` `401` |
+| `POST` | `/pay` | Mock ticket checkout: no charge, nothing stored | `200` `400` `422` |
+| `GET` | `/admin` | Officials only | `200` `401` `403` |
+| `POST` | `/admin/seed-demo` | Officials only: loads fictional demo riders | `200` `401` `403` |
+| `GET` | `/crash` | Fails on purpose | `500` |
+
+`DELETE` or `PUT` returns `405` on a real route and `404` on an unknown one.
+
+<details>
+<summary><b>Demo accounts</b></summary>
+
+<br/>
+
+| Username | Password | Role | Token |
+|---|---|---|---|
+| `official` | `rally2026` | admin | `token-official` |
+| `rider7` | `bike7` | rider | `token-rider7` |
+
+These travel over plain HTTP on purpose, because that is what the attack captures. Never enter a real password or card.
+
+</details>
+
+<details>
+<summary><b>Configuration</b></summary>
+
+<br/>
+
+| Setting | How to set it | Default |
 |---|---|---|
-| Backend port | `python server.py <port>` or `PORT=` env | `8080` |
-| Dashboard backend address | `RALLY_RACE_CONTROL=host:port` | `127.0.0.1:8080` |
-| Dashboard allowlist | `RALLY_ALLOWED_SERVERS="h:p,h:p"` | loopback + `192.168.100.10:8080` |
-| Public mode | `RALLY_PUBLIC_MODE=1` + `RALLY_STATIC_DIR` + `RALLY_PORT` | off |
+| Backend port | `python server.py <port>` or `PORT` | `8080` |
+| Backend address for the GUIs | `RALLY_RACE_CONTROL=host:port` | `127.0.0.1:8080` |
+| Extra approved backends | `RALLY_ALLOWED_SERVERS="host:port,host:port"` | loopback and `192.168.100.10:8080` |
+| GUI port | `RALLY_PORT` | `9090` |
+| Static folder | `RALLY_STATIC_DIR` | `dashboard/` |
+| Public mode | `RALLY_PUBLIC_MODE=1` | off |
 
-Full precedence table: [`docs/multi-machine-guide.md`](docs/multi-machine-guide.md#configuration-reference-precedence).
+</details>
 
----
+<details>
+<summary><b>Troubleshooting</b></summary>
 
-## ⚖️ Ethics & scope
+<br/>
+
+| Symptom | Fix |
+|---|---|
+| Port in use, or `WinError 10013` / `10048` | Run `python server.py 8085`, then start the dashboard with `RALLY_RACE_CONTROL=127.0.0.1:8085` |
+| Dashboard says **NO SIGNAL** | Start `server.py`, then check `/health` |
+| Dashboard refuses your address | Add it to `RALLY_ALLOWED_SERVERS` |
+| Another laptop can't connect | Use the server's real IP, not `localhost`, and check the firewall |
+| Checkout can't reach the payment server | The checkout always posts to port 8080, so the backend must run there |
+| bettercap won't run on Windows | Use Kali in VirtualBox with a bridged adapter, or a live USB |
+
+More in the [multi-machine guide](docs/multi-machine-guide.md#troubleshooting).
+
+</details>
+
+## Tests
+
+```bash
+python -m unittest discover -s tests
+```
+
+The 112 Python tests use real sockets and real HTTP requests. [GitHub Actions](.github/workflows/tests.yml) runs them on Python 3.10 and 3.13 for every push. Details are in [`tests/`](tests).
+
+## Repository map
+
+```text
+server.py          the graded backend
+test_all.sh        fires every status code from any client
+start-local.ps1    starts all three services on one machine
+infra/             netplan, DHCP and adapter setup
+mitm/              attack runbooks, ethics banner, capture bridge
+scripts/           attacker start/stop, evidence capture
+tests/             the automated test suite
+dashboard/         GUI 1, the live keynote
+public-site/       GUI 2, the results site and demo checkout
+docs/              guides, runbooks, jury questions, decisions
+showcase/  web/  intro/   optional decks and intro video
+```
+
+## Team
+
+| Member | Owns |
+|---|---|
+| **Israa Daassi** | Infrastructure and networking |
+| **Maether Guennichi** | HTTP server and code review |
+| **Hiba Allah Msallem** | Attack operator |
+| **Ahmed Said** | Capture, evidence and presentation |
+
+<br/>
 
 <div align="center">
 
-> 🛡️ **The MITM attacks are a defensive demonstration on our own isolated lab network only.**
-> Spoofing ARP or DNS on a network you do not own is **illegal**. Everything here exists to
-> show *why* plain HTTP is unsafe — and to name and justify the fix (**TLS / HTTPS + DNSSEC**).
+<a href="docs/readme/rally-bike.stl"><img src="docs/readme/bike-3d.webp" alt="The rally bike and rider turning on a bordeaux display stand" width="460" /></a>
 
-See [`mitm/ethics-banner.md`](mitm/ethics-banner.md) — read aloud to the jury, for real.
+**[Open the bike in 3D](docs/readme/rally-bike.stl)** and spin it yourself in GitHub's model viewer.
 
-</div>
-
----
-
-<div align="center">
-
-**🏍️ Rally Networks — Race-Control** · CS411 Computer Networks · Group 1
-
-*Build the network · run the server · break it honestly · name the fix.*
+Rally Networks · CS411 Computer Networks · Group 1
 
 </div>
