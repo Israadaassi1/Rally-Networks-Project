@@ -11,7 +11,7 @@
 ![No dependencies](https://img.shields.io/badge/backend-standard%20library%20only-6E1423?labelColor=0B0A0C)
 ![CS411](https://img.shields.io/badge/course-CS411%20Computer%20Networks-6E1423?labelColor=0B0A0C)
 
-[Scope](#scope) · [Quick start](#quick-start) · [Network](#the-network) · [Components](#the-components) · [Seven codes](#the-seven-status-codes) · [Attack](#the-attack-and-the-fix) · [Workflow](#the-workflow) · [API](#api-reference) · [Team](#team)
+[Scope](#scope) · [Quick start](#quick-start) · [Network](#the-network) · [Components](#the-components) · [Seven codes](#the-seven-status-codes) · [Attack](#the-attack-and-the-fix) · [Workflow](#the-workflow) · [API](#api-reference)
 
 </div>
 
@@ -26,19 +26,11 @@ Riders and officials connect to a central **race-control server**. It tracks rid
 
 ## Scope
 
-<img src="docs/readme/tiers.svg" alt="Four cumulative grade tiers drawn as rising steps. Fail: no infrastructure by the deadline. Pass: network up and five or more correct status codes. Good: the same demo on three physical laptops. Prestigious: a live MITM attack with a real capture." width="100%" />
-
 | | What | Where |
 |---|---|---|
-| **Graded** | The private network, the HTTP server, the seven status codes, the physical-machine demo, the ARP attack | [`infra/`](infra), [`server.py`](server.py), [`test_all.sh`](test_all.sh), [`mitm/`](mitm) |
+| **Core** | The private network, the HTTP server, the seven status codes, the run on physical laptops, the ARP attack | [`infra/`](infra), [`server.py`](server.py), [`test_all.sh`](test_all.sh), [`mitm/`](mitm) |
 | **Supporting** | Live dashboard, public results site, slide decks, intro video, DNS-spoofing extra | [`dashboard/`](dashboard), [`public-site/`](public-site), [`showcase/`](showcase), [`web/`](web), [`intro/`](intro) |
 | **Out of scope** | A database, real payments, production deployment, attacks on any network we do not own | |
-
-| Tier | Proven by |
-|---|---|
-| **Pass** | `./test_all.sh <server-ip>` ends in `RESULT: PASS` |
-| **Good** | The same run from physical laptops, with the [ping matrix](docs/ping-matrix.md) filled in |
-| **Prestigious** | Wireshark's *Follow HTTP Stream* showing the intercepted login, per the [attack runbook](mitm/attack-runbook.md) |
 
 > [!NOTE]
 > **The honesty rule.** Anything that looks like a live capture is either real or labelled as a scripted visualization. The proof is always the `curl` output and the Wireshark capture, never the interface.
@@ -113,7 +105,7 @@ One backend holds the data. Everything else is a client of it.
 
 | Component | Port | What it does |
 |---|:---:|---|
-| **Backend**, [`server.py`](server.py) | 8080 | The HTTP API. The only piece that is graded as a server, and the one the attack targets. |
+| **Backend**, [`server.py`](server.py) | 8080 | The HTTP API. It holds all the race data, and it is what the attack targets. |
 | **Dashboard**, [`dashboard/`](dashboard) | 9090 | A 14-slide live keynote. Fires real requests and shows the real answers. |
 | **Public site**, [`public-site/`](public-site) | 8090 | The fan-facing results page, with a demo ticket checkout. The victim's view. |
 | **MITM kit**, [`mitm/`](mitm) | | Runbooks, plus a bridge that forwards genuine captures to the dashboard. |
@@ -147,7 +139,7 @@ sequenceDiagram
 
 ## The seven status codes
 
-<img src="docs/readme/codes.svg" alt="Timing tower of the seven graded codes. 200 OK: rider found. 400 Bad Request: broken JSON. 401 Unauthorized: no token. 403 Forbidden: known but not allowed. 404 Not Found: no such rider. 405 Method Not Allowed: wrong verb on a real route. 500 Server Error: deliberate crash." width="100%" />
+<img src="docs/readme/codes.svg" alt="Timing tower of the seven status codes. 200 OK: rider found. 400 Bad Request: broken JSON. 401 Unauthorized: no token. 403 Forbidden: known but not allowed. 404 Not Found: no such rider. 405 Method Not Allowed: wrong verb on a real route. 500 Server Error: deliberate crash." width="100%" />
 
 Fire them all from any machine on the network:
 
@@ -201,7 +193,7 @@ These are real Wireshark captures, taken on one machine's loopback adapter. They
 
 <br/>
 
-A client that uses the name `race.hq.lab` can be sent to the wrong machine by a forged DNS answer. The graded path uses IP addresses only, so this is an extra. See the [decision note](docs/dns-spoofing-decision.md) and the [runbook](mitm/dns-spoof-runbook.md).
+A client that uses the name `race.hq.lab` can be sent to the wrong machine by a forged DNS answer. The main demo uses IP addresses only, so this is an extra. See the [decision note](docs/dns-spoofing-decision.md) and the [runbook](mitm/dns-spoof-runbook.md).
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"background":"#0B0A0C","actorBkg":"#6E1423","actorTextColor":"#F4EFE7","actorBorder":"#E6B450","actorLineColor":"#C19A6B","signalColor":"#C19A6B","signalTextColor":"#A8763E","noteBkgColor":"#E10600","noteTextColor":"#FFFFFF","noteBorderColor":"#6E1423"}}}%%
@@ -265,7 +257,7 @@ The full checklist is in the [roadmap](ROADMAP.md), and the long-form notes are 
 4. In Wireshark, filter `http and tcp.port == 8080`, send a login, and follow the HTTP stream.
 5. In the isolated lab, follow the [ARP runbook](mitm/attack-runbook.md) for the live interception.
 
-The timed version is in the [demo runbook](docs/demo-runbook.md), with a [fallback plan](docs/fallback-plan.md) and [jury questions](docs/jury-questions.md).
+The timed version is in the [demo runbook](docs/demo-runbook.md), with a [fallback plan](docs/fallback-plan.md).
 
 ## API reference
 
@@ -344,7 +336,7 @@ The 112 Python tests use real sockets and real HTTP requests. [GitHub Actions](.
 ## Repository map
 
 ```text
-server.py          the graded backend
+server.py          the race-control backend
 test_all.sh        fires every status code from any client
 start-local.ps1    starts all three services on one machine
 infra/             netplan, DHCP and adapter setup
@@ -353,18 +345,9 @@ scripts/           attacker start/stop, evidence capture
 tests/             the automated test suite
 dashboard/         GUI 1, the live keynote
 public-site/       GUI 2, the results site and demo checkout
-docs/              guides, runbooks, jury questions, decisions
+docs/              guides, runbooks, decisions
 showcase/  web/  intro/   optional decks and intro video
 ```
-
-## Team
-
-| Member | Owns |
-|---|---|
-| **Israa Daassi** | Infrastructure and networking |
-| **Maether Guennichi** | HTTP server and code review |
-| **Hiba Allah Msallem** | Attack operator |
-| **Ahmed Said** | Capture, evidence and presentation |
 
 <br/>
 
@@ -374,6 +357,6 @@ showcase/  web/  intro/   optional decks and intro video
 
 **[Open the bike in 3D](docs/readme/rally-bike.stl)** and spin it yourself in GitHub's model viewer.
 
-Rally Networks · CS411 Computer Networks · Group 1
+Rally Networks · CS411 Computer Networks
 
 </div>
