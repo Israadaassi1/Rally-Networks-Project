@@ -182,7 +182,7 @@ Never present a single-machine PASS as proof of the multi-machine demo.
    interactive forms + inspector for a live, typed request.
 5. MITM (PRESTIGIOUS): run the ARP spoof per the runbook; capture the plaintext
    `POST /login` in Wireshark; show the fix (TLS → ciphertext).
-6. Land on Briefing (page 05) for Q&A / fallback.
+6. Land on slide 14 (Why It Works, and the Fix) for Q&A / fallback.
 
 ---
 

@@ -1,6 +1,6 @@
 # Dashboard — themed live UI (presentation layer)
 
-A desert-rally-themed, five-page animated dashboard over the **real**
+A desert-rally-themed, 14-slide animated keynote over the **real**
 race-control server. It is **not** part of the graded server — it's a
 separate std-lib Python process on its own port that reads real data from
 `server.py` and renders it cinematically. Nothing here is required for
@@ -17,7 +17,7 @@ stays `ARMED` and empty — it never invents data.
 Vanilla HTML/CSS/JS — **zero dependencies, zero external requests**. No
 build step, no npm, no CDN. Canvas 2D for the dune hero, SVG for the
 topology and MITM scenes, the View Transitions API for the morph between
-pages. Fonts resolve from the presenting machine (Bahnschrift + Consolas
+slides. Fonts resolve from the presenting machine (Bahnschrift + Consolas
 ship with Windows 10/11), so a dropped hotspot can never break the look.
 This is deliberate: a live jury demo must not depend on the network for its
 own chrome.
@@ -53,19 +53,37 @@ RALLY_RACE_CONTROL=192.168.100.10:8080 python3 dashboard/server.py
 You can also override per-request (`?server=ip:port`) or via a deep link
 (`?hq=ip:port`).
 
-## The five pages
+## The 14 slides
 
-| # | Page | What it shows | Data source |
-|---|------|---------------|-------------|
-| 01 | **Stage** | Canvas dune hero, original rally rider, live clock, grade-tier badge | `GET /health` + `GET /leaderboard` |
-| 02 | **Console** | Rally timing tower; buttons fire the 7 graded scenarios + the real login | Real `POST /api/trigger` → real server, identical to `test_all.sh` |
-| 03 | **Topology** | Lab network as a checkpoint map; hover a node for real IP/adapter/role | `GET /health` for link health |
-| 04 | **MITM** | Before / During (ARP) / Fix (TLS) states + credential reveal | Toggles are presenter visualization; reveal is **real** `/api/mitm-events` only |
-| 05 | **Briefing** | One-screen recap of the 7 codes, architecture, and the fix | Static (fallback slide) |
+Slides marked **Live** read from or send requests to the real server. The rest
+are static explainers.
 
-Navigate with the **red chevron rail** on the left, or press **1–5**. The red
-chevron is the continuous element that stays on screen and morphs across
-every transition.
+| # | Slide | Live | What it shows |
+|---|-------|:---:|---------------|
+| 1 | **Opening** | | Title slide |
+| 2 | **Overview** | | The server, the network and the attack at a glance |
+| 3 | **The Stage** | Live | Dune hero, clock, HQ link and rider count, from `GET /health` + `GET /leaderboard` |
+| 4 | **Race-Control Console** | Live | Buttons fire the 7 graded scenarios + the real login through `POST /api/trigger`, the same requests as `test_all.sh` |
+| 5 | **Architecture** | | How the machines and services fit together |
+| 6 | **Checkpoint Map** | Live | Lab topology; hover a node for its IP, adapter and role. Link health from `GET /health` |
+| 7 | **Packet Evidence** | | Attack 1: the Wireshark screenshots in `assets/evidence/` |
+| 8 | **From Wire to Screen** | | Attack 1: how a real capture reaches the dashboard |
+| 9 | **MITM Theatre** | Live | Before / During (ARP) / Fix (TLS). The toggles are a presenter visualization; the credential reveal is **real** `/api/mitm-events` only |
+| 10 | **Demo Roles** | | Who runs what in the live demo |
+| 11 | **Forging the Name** | | Attack 2: how DNS spoofing works |
+| 12 | **DNS Evidence** | | Attack 2: screenshots, or "AWAITING CAPTURE" until they exist |
+| 13 | **Verification** | | What the automated tests prove, and what they don't |
+| 14 | **Why It Works, and the Fix** | | The three-link chain, the TLS fix and the limitations |
+
+| Key | Action |
+|---|---|
+| `→` `↓` `Space` `Page Down` | Next slide |
+| `←` `↑` `Page Up` | Previous slide |
+| `Home` / `End` | First / last slide |
+| `F` | Fullscreen |
+| `Esc` | Close an enlarged screenshot, or leave fullscreen |
+
+The arrows in the bottom bar work too.
 
 ### Grade tier is honest
 
@@ -83,7 +101,7 @@ It is not a hardcoded label — fire the scenarios and watch it climb.
 | Element | Source |
 |---|---|
 | Rider count, km, status (Stage); link health (Topology) | Real `GET /leaderboard` + `GET /health` |
-| HQ ONLINE / NO SIGNAL pill, rail LINK indicator, tier badge | Real `GET /health` |
+| HQ ONLINE / NO SIGNAL pill, LINK indicator, tier badge | Real `GET /health` |
 | Console timing rows + status codes from the trigger buttons | Real requests fired at the real server — identical to `test_all.sh` |
 | MITM "Before / During / Fix" toggles | **Presenter visualization** — click to match what you're doing live with bettercap. A browser can't sniff ARP; these are the narration, not the evidence. |
 | "CREDENTIALS INTERCEPTED" reveal | **Only** appears when `mitm/capture_bridge.py` posts a real captured pair it read out of an actual capture log. No bridge running → panel stays ARMED. It never fakes a hit. |
@@ -99,7 +117,7 @@ python3 mitm/capture_bridge.py \
 ```
 
 The bridge tails the real bettercap/ettercap/tshark log and POSTs the first
-genuine plaintext `POST /login` body it sees to the dashboard. Page 04's
+genuine plaintext `POST /login` body it sees to the dashboard. Slide 9's
 reveal polls `/api/mitm-events` every 2 s and lights up the instant a real
 pair lands. See `mitm/README.md` and `mitm/attack-runbook.md`.
 
@@ -109,18 +127,18 @@ A suggested cadence — adjust to your timing. Keep `server.py` and
 `dashboard/server.py` running the whole time; have bettercap + the capture
 bridge staged on the attacker VM.
 
-| Minutes | Page | Do / say |
+| Minutes | Slide | Do / say |
 |---|---|---|
-| 0–2 | **01 Stage** | Open here as the title card. Point at the live clock and `HQ ONLINE` pill — "every number here is read off the real server." |
-| 2–7 | **02 Console** | Hit **RUN ALL** (or each button). Narrate the real status codes landing in the timing tower; watch the tier badge climb to PRESTIGIOUS as all 7 codes are seen. This is the graded HTTP evidence, live. |
-| 7–10 | **03 Topology** | Walk the three nodes; hover each for real IP + adapter. Set up the attack: "the victim and attacker share `intnet`." |
-| 10–11 | **04 MITM — Before** | Clean green link. "Right now the victim talks straight to HQ." |
-| 11–15 | **04 MITM — During** | Start the **real** bettercap ARP spoof on the attacker VM. Flip to the DURING state here so the on-screen line re-routes through the attacker. Keep the capture bridge running. |
-| 15–17 | **04 MITM — During** | On the victim VM, send the real `POST /login` (or press **LOGIN** on page 02). When the bridge posts the real capture, the **CREDENTIALS INTERCEPTED** panel lights up — show the real username/password and timestamp. |
-| 17–19 | **04 MITM — Fix** | Flip to the FIX state. "Wrap it in TLS and the same login is ciphertext — the attacker keeps the packets, loses the credentials." |
-| 19–20 | **05 Briefing** | Land on the recap slide for Q&A. Also your fallback if anything hiccups. |
+| 0–2 | **1–3 Opening to Stage** | Start on the title slide, then move to the Stage. Point at the live clock and `HQ ONLINE` pill — "every number here is read off the real server." |
+| 2–7 | **4 Console** | Hit **RUN ALL** (or each button). Narrate the real status codes landing in the timing tower; watch the tier badge climb to PRESTIGIOUS as all 7 codes are seen. This is the graded HTTP evidence, live. |
+| 7–10 | **6 Checkpoint Map** | Walk the three nodes; hover each for real IP + adapter. Set up the attack: "the victim and attacker share `intnet`." |
+| 10–11 | **9 MITM — Before** | Clean green link. "Right now the victim talks straight to HQ." |
+| 11–15 | **9 MITM — During** | Start the **real** bettercap ARP spoof on the attacker VM. Flip to the DURING state here so the on-screen line re-routes through the attacker. Keep the capture bridge running. |
+| 15–17 | **9 MITM — During** | On the victim VM, send the real `POST /login` (or press **LOGIN** on slide 4). When the bridge posts the real capture, the **CREDENTIALS INTERCEPTED** panel lights up — show the real username/password and timestamp. |
+| 17–19 | **9 MITM — Fix** | Flip to the FIX state. "Wrap it in TLS and the same login is ciphertext — the attacker keeps the packets, loses the credentials." |
+| 19–20 | **14 Conclusion** | Press `End` to land on the closing slide for Q&A. Also your fallback if anything hiccups. |
 
-## Interactive forms (Console, page 02)
+## Interactive forms (Console, slide 4)
 
 Below the scenario buttons, the Console has four forms that send **real**
 requests built from what you type, through `POST /api/call` (an allowlisted-op
@@ -155,10 +173,10 @@ used to make the dashboard reach an unintended machine.
 
 ## Accessibility / fallback
 
-- `prefers-reduced-motion` is honored: the Canvas ambient loop and page
+- `prefers-reduced-motion` is honored: the Canvas ambient loop and slide
   morphs are disabled, swapped for instant swaps — **all data stays live**.
 - Everything is legible from the back of a hall: oversized display type,
   high contrast, mono telemetry.
-- Page 05 Briefing doubles as a static fallback slide if the live link drops.
+- Slide 14 doubles as a static fallback if the live link drops.
 - If port 8080 is busy on the presenting machine, run `server.py` on another
   port and point the **HQ SERVER** box at it (`localhost:<port>`).

@@ -157,10 +157,10 @@ Full detail: [`dashboard/README.md`](dashboard/README.md). This phase is
 never required for any tier — do it only once Phases 1–5 are solid and you
 have time left before the presentation.
 
-The dashboard is a five-page app — **01 Stage**, **02 Console**,
-**03 Topology**, **04 MITM**, **05 Briefing** — navigated by the red
-chevron rail on the left or the number keys `1`–`5`. It makes **no**
-external calls (fonts and all assets are local), so a dropped hotspot
+The dashboard is a 14-slide keynote, navigated with the arrow keys, `Space`
+or the arrows in the bottom bar. Four slides are live: **3 The Stage**,
+**4 Race-Control Console**, **6 Checkpoint Map** and **9 MITM Theatre**;
+the rest are static explainers. It makes **no** external calls (fonts and all assets are local), so a dropped hotspot
 can't break it mid-demo.
 
 1. [ ] On a machine that can reach the race-control server over `intnet`
@@ -169,32 +169,32 @@ can't break it mid-demo.
 2. [ ] Open `http://<that machine>:9090/` in a browser and type the real
        server address (`192.168.100.10:8080`) into the **HQ SERVER** box
        top-right. The pill should flip to `HQ ONLINE` (green).
-3. [ ] On **02 Console**, hit **RUN ALL** (or each button) and confirm the
+3. [ ] On **slide 4 (Console)**, hit **RUN ALL** (or each button) and confirm the
        real 7 status codes land in the timing tower — this is the same
        traffic as `test_all.sh`. Watch the **GRADE TIER** badge climb to
        `PRESTIGIOUS` as all 7 distinct codes are actually seen live (it's
        honest — it reflects what fired, not a hardcoded label).
-4. [ ] On **03 Topology**, confirm the three nodes show the real IPs/
+4. [ ] On **slide 6 (Checkpoint Map)**, confirm the three nodes show the real IPs/
        adapters and the links read green while `/health` is up. On
-       **01 Stage**, confirm the rider count / HQ LINK reflect real
+       **slide 3 (The Stage)**, confirm the rider count / HQ LINK reflect real
        `/leaderboard` + `/health`.
-5. [ ] For **04 MITM**'s live reveal, on the attacker machine during the
+5. [ ] For the live reveal on **slide 9 (MITM Theatre)**, on the attacker machine during the
        real attack (Phase 5), run:
        ```bash
        python3 mitm/capture_bridge.py --source <bettercap log file> \
          --dashboard http://<dashboard-host>:9090/api/mitm-events
        ```
-       Flip the page to the **DURING** state, send the real login, and
+       Flip the slide to the **DURING** state, send the real login, and
        confirm **"CREDENTIALS INTERCEPTED"** lights up pulling the real
        captured username/password — the panel stays `ARMED` and empty
        until a genuine capture lands, never before.
 6. [ ] Rehearse the minute-by-minute click-path in
        [`dashboard/README.md`](dashboard/README.md) ("Live demo
-       click-path") so you know which page to be on at each point of the
-       20 minutes. **05 Briefing** doubles as the fallback slide.
+       click-path") so you know which slide to be on at each point of the
+       20 minutes. **Slide 14** doubles as the fallback slide.
 
-**Exit check:** the dashboard shows live data end to end across all five
-pages, and you can explain to the jury, in one sentence, that it's a
+**Exit check:** the dashboard shows live data end to end on its four live
+slides, and you can explain to the jury, in one sentence, that it's a
 presentation layer over the same real traffic they just watched in
 Wireshark.
 
