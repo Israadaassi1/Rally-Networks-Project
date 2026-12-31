@@ -353,10 +353,6 @@ showcase/  web/  intro/   optional decks and intro video
 
 <div align="center">
 
-<a href="docs/readme/rally-bike.stl"><img src="docs/readme/bike-3d.webp" alt="The rally bike and rider turning on a bordeaux display stand" width="460" /></a>
-
-**[Open the bike in 3D](docs/readme/rally-bike.stl)** and spin it yourself in GitHub's model viewer.
-
 Rally Networks · CS411 Computer Networks
 
 </div>
